@@ -1,19 +1,308 @@
-/* Placeholder identity tokens — hf-design replaces this file wholesale
-   in phase 6 (design-brief mode). Do not hardcode design values elsewhere. */
+/* ==========================================================================
+   GradPath — Quiet Ledger design tokens
+   --------------------------------------------------------------------------
+   Identity: every screen behaves like a beautifully set financial document —
+   warm paper ground, hairline ruled bands, small-caps ledger labels, and EVERY
+   number in monospace with tabular figures. Deep pine is the signature accent
+   (brand, positive, budget-fit); burnt ochre is the warm signal (attention,
+   share/co-brand); rust is reserved for error/negative. Precision is the
+   reassurance: money decisions read as ordered, calm, optimizable.
+   Reference tradition: Swiss International style x financial/print
+   (annual reports, ledger paper, accounting double rules).
+   Full rationale: plan/design-brief.md. Single source of truth — no hex or
+   design value may live outside this file.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Fonts — bundled woff2 committed at app/frontend/public/fonts/ (OFL 1.1;
+   license files committed alongside). font-display: swap so the app is styled
+   with the fallback stacks below even before webfonts load. Phase 7 preloads
+   the four most-used faces in index.html.
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader-400i.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Public Sans";
+  src: url("/fonts/public-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Public Sans";
+  src: url("/fonts/public-sans-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Public Sans";
+  src: url("/fonts/public-sans-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Public Sans";
+  src: url("/fonts/public-sans-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex-mono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --color-bg: #ffffff;
-  --color-fg: #111111;
-  --color-accent: #111111;
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-body: system-ui, sans-serif;
-  --font-mono: ui-monospace, Consolas, monospace;
+  /* ------------------------------------------------------------------------
+     COLOR — surfaces (warm paper family; never clinical white/blue)
+     ------------------------------------------------------------------------ */
+  --color-paper: #f7f4ec;          /* app ground — warm bone */
+  --color-paper-raised: #fdfbf5;   /* sheets, plan card, input fields */
+  --color-paper-sunk: #efebe0;     /* wells, hover surfaces, inset bands */
+
+  /* ------------------------------------------------------------------------
+     COLOR — ink (text hierarchy; AA-verified on every surface above)
+     ------------------------------------------------------------------------ */
+  --color-ink: #1d2b25;            /* primary text, headings, wordmark — 13.41:1 on paper */
+  --color-ink-soft: #55625b;       /* secondary text, cost bars — 5.82:1 on paper */
+  --color-ink-faint: #5e6963;      /* placeholder/ghost/disabled text — 5.20:1 on paper */
+
+  /* ------------------------------------------------------------------------
+     COLOR — chromatic (signature accent + two signal families)
+     Pine  = brand / primary / positive / budget-fit   (7.11:1 on paper)
+     Ochre = warm signal / attention / share / co-brand (5.53:1 on paper)
+     Rust  = error / destructive / negative delta       (6.78:1 on paper)
+     ------------------------------------------------------------------------ */
+  --color-accent: #0f5d4b;         /* deep pine — THE signature accent */
+  --color-accent-hover: #0b4a3b;   /* hover on accent fills (paper text 9.29:1) */
+  --color-accent-press: #093e31;   /* active on accent fills (paper text 10.95:1) */
+  --color-on-accent: #f7f4ec;      /* text on accent fills */
+  --color-attention: #8f5420;      /* burnt ochre — warm signal */
+  --color-alert: #8e3b2f;          /* rust — error/alert/negative */
+  --color-on-alert: #f7f4ec;       /* text on rust fills */
+
+  /* ------------------------------------------------------------------------
+     COLOR — tints (badge/stamp grounds; ink text on all three is AA+)
+     ------------------------------------------------------------------------ */
+  --color-tint-pine: #e3ece6;      /* positive/fit grounds — ink 12.22:1 */
+  --color-tint-ochre: #f1e7d9;     /* warm/attention grounds — ink 12.06:1 */
+  --color-tint-rust: #f0e2dc;      /* error grounds — ink 11.67:1 */
+
+  /* ------------------------------------------------------------------------
+     COLOR — lines (composition + controls)
+     rule/rule-strong are decorative hairlines (no info carried);
+     line-strong borders controls (3.57:1 vs paper — WCAG 1.4.11).
+     ------------------------------------------------------------------------ */
+  --color-rule: #ded8ca;           /* decorative hairline — band separators */
+  --color-rule-strong: #c6bfad;    /* emphasized rule — section ends */
+  --color-line-strong: #87806f;    /* control borders (inputs, outline buttons) */
+
+  /* ------------------------------------------------------------------------
+     COLOR — data viz (hand-rolled bars; fills all >=3:1 vs paper/track)
+     ------------------------------------------------------------------------ */
+  --color-bar-track: #e7e2d5;      /* bar container only */
+  --color-bar-cost: var(--color-ink-soft);     /* cost/yr bars */
+  --color-bar-earnings: var(--color-accent);   /* earnings bars */
+  --color-bar-grad: var(--color-attention);    /* graduation-rate bars */
+  --color-budget-line: var(--color-ink);       /* dashed budget threshold line across bars */
+  --color-delta-positive: var(--color-accent); /* compare: better/lower cost, higher earnings */
+  --color-delta-negative: var(--color-alert);  /* compare: worse/attention deltas */
+  --color-delta-neutral: var(--color-ink-soft);
+
+  /* ------------------------------------------------------------------------
+     TYPE — families (roles are a rule: Newsreader speaks, Public Sans
+     operates, Plex Mono counts. Every number in the app is mono.)
+     ------------------------------------------------------------------------ */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Public Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Type scale — deliberate ~1.4x jumps; display/title clamp for responsive */
+  --text-display: clamp(2rem, 4.5vw, 2.75rem);   /* 32→44px view titles */
+  --text-title: clamp(1.625rem, 3vw, 1.875rem);  /* 26→30px band titles */
+  --text-heading: 1.3125rem;                     /* 21px row/card titles */
+  --text-body-lg: 1.1875rem;                     /* 19px intake line, lead prose */
+  --text-body: 1.0625rem;                        /* 17px default UI/body */
+  --text-small: 0.875rem;                        /* 14px secondary UI */
+  --text-label: 0.75rem;                         /* 12px small-caps ledger labels */
+  --text-data-xl: 1.875rem;                      /* 30px mono plan totals */
+  --text-data-lg: 1.3125rem;                     /* 21px mono row totals/deltas */
+  --text-data: 0.9375rem;                        /* 15px mono bar labels/table */
+  --text-data-sm: 0.8125rem;                     /* 13px mono meta/dates/stamps */
+
+  /* Leading */
+  --leading-display: 1.1;
+  --leading-title: 1.2;
+  --leading-heading: 1.35;
+  --leading-snug: 1.45;
+  --leading-body: 1.6;
+
+  /* Tracking */
+  --tracking-label: 0.08em;    /* small-caps ledger labels (+ uppercase in CSS) */
+  --tracking-display: -0.01em; /* display serif, slight tightening */
+
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Measure (chosen line lengths) */
+  --measure-body: 62ch;        /* body prose cap */
+  --measure-narrative: 58ch;   /* Newsreader italic narrative cap */
+  --measure-document: 72ch;    /* ShareView single-column document cap */
+
+  /* ------------------------------------------------------------------------
+     SPACING — 4px base scale; vertical rhythm in multiples of 8
+     ------------------------------------------------------------------------ */
   --space-1: 4px;
   --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
-  --space-5: 40px;
-  --space-6: 64px;
-  --radius: 0px;
-  --shadow: none;
-  --motion: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* ------------------------------------------------------------------------
+     GRID — 12-column composition; ruled bands are the unit
+     ------------------------------------------------------------------------ */
+  --grid-columns: 12;
+  --grid-gutter: 24px;
+  --grid-margin: clamp(16px, 4vw, 48px);  /* 16 mobile / 32 tablet / 48 desktop */
+  --container-max: 1200px;
+
+  /* ------------------------------------------------------------------------
+     RADII — the document is square (0/2/4 only; no pills)
+     ------------------------------------------------------------------------ */
+  --radius-sharp: 0px;   /* sheets, bands, stamps, bars */
+  --radius-sm: 2px;      /* inputs, tags, checkboxes */
+  --radius-md: 4px;      /* buttons */
+
+  /* ------------------------------------------------------------------------
+     BORDERS
+     ------------------------------------------------------------------------ */
+  --border-width-hair: 1px;
+  --border-width-key: 2px;
+  --border-hairline: var(--border-width-hair) solid var(--color-rule);
+  --border-rule: var(--border-width-hair) solid var(--color-rule-strong);
+  --border-key: var(--border-width-key) solid var(--color-line-strong);
+
+  /* ------------------------------------------------------------------------
+     SHADOWS / ELEVATION — paper-on-desk only; no glows
+     ------------------------------------------------------------------------ */
+  --shadow-none: none;
+  --shadow-sheet: 0 1px 2px rgba(29, 43, 37, 0.05), 0 12px 32px rgba(29, 43, 37, 0.06);
+  --shadow-tray: 0 -4px 16px rgba(29, 43, 37, 0.1);
+
+  /* ------------------------------------------------------------------------
+     MOTION — meaningful only (state changes + feedback); nothing decorative
+     ------------------------------------------------------------------------ */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;   /* hover ticks, toggles, tab switches */
+  --duration-base: 240ms;   /* view transitions, entry reveals, tray raise */
+  --duration-slow: 400ms;   /* bar fills, sheet entrance */
+  --motion-fast: var(--duration-fast) var(--ease-standard);
+  --motion-base: var(--duration-base) var(--ease-standard);
+  --motion-slow: var(--duration-slow) var(--ease-emphasis);
+  --motion-stagger: 60ms;   /* sequential ledger-entry reveal step */
+  --motion-rise: 8px;       /* view-transition entrance distance */
+
+  /* ------------------------------------------------------------------------
+     FOCUS — visible ring, token-driven; never removed
+     ------------------------------------------------------------------------ */
+  --focus-ring: 2px solid var(--color-accent);
+  --focus-ring-contrast: 2px solid var(--color-ink); /* on accent/dark fills */
+  --focus-offset: 2px;
+
+  /* ------------------------------------------------------------------------
+     Z-INDEX
+     ------------------------------------------------------------------------ */
+  --z-masthead: 10;
+  --z-tray: 20;
 }
+
+/* Reduced motion: honor at the token level — components need zero
+   special-casing; bars jump to final width, reveals appear instantly. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+    --motion-fast: 0.01ms linear;
+    --motion-base: 0.01ms linear;
+    --motion-slow: 0.01ms linear;
+    --motion-stagger: 0ms;
+    --motion-rise: 0px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   BREAKPOINTS (comments — CSS custom properties cannot be used in media
+   queries; Phase 7 writes the queries with these literal values)
+     mobile-first base : < 640px   full-bleed ruled rows, bottom-anchored
+                                   actions, >=44px touch targets
+     tablet            : 640–1023px  two columns where meaningful; side
+                                   columns drop below bands, rules persist
+     desktop           : >= 1024px   full 12-col asymmetric grid; intake 8/4;
+                                   compare = full table, sticky label column
+     wide (note)       : >= 1440px   container caps at --container-max (1200px)
+   -------------------------------------------------------------------------- */
