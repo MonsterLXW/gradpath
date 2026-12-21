@@ -11,7 +11,8 @@ build/
 *.db
 *.db-shm
 *.db-wal
-app/backend/data/
+app/backend/data/*
+!app/backend/data/.gitkeep
 
 # secrets — never commit
 .env
