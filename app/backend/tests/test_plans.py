@@ -359,6 +359,23 @@ def test_share_unknown_slug_404_envelope(client):
     assert body["error"]["code"] == "share_not_found"
 
 
+def test_share_malformed_slug_404_envelope(client):
+    # §8 slug format ^[A-Za-z0-9_-]{6,16}$: a malformed slug can never match
+    # a generated token, so it 404s in the same envelope — and the error
+    # echo stays bounded even for an arbitrarily long path segment.
+    r = client.get("/api/share/Bad$slug!")
+    assert r.status_code == 404
+    body = r.json()
+    assert set(body) == {"error"}
+    assert body["error"]["code"] == "share_not_found"
+
+    long_r = client.get("/api/share/" + "Z" * 200)
+    assert long_r.status_code == 404
+    long_body = long_r.json()
+    assert long_body["error"]["code"] == "share_not_found"
+    assert len(long_body["error"]["message"]) <= 60  # bounded echo (slug[:16])
+
+
 # ---------------------------------------------------------------------------
 # Saved-plans CRUD lifecycle (§4.7-§4.10)
 # ---------------------------------------------------------------------------

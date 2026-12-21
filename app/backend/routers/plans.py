@@ -43,6 +43,7 @@ order (main.py defines ApiError before ``create_app()`` runs
 from __future__ import annotations
 
 import json
+import re
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Response
@@ -69,6 +70,11 @@ MAX_INTEREST_LEN = 60
 MAX_PREFERENCES = 6
 MAX_PREFERENCE_LEN = 40
 MAX_LABEL = 80  # §4.7/§4.9 saved-plan label cap
+
+# §8 slug format: ^[A-Za-z0-9_-]{6,16}$ (generated share slugs are exactly
+# 8 chars). Enforced on GET /api/share/{slug} so arbitrarily long path
+# segments 404 in the uniform envelope without an unbounded error echo.
+SLUG_PATTERN = re.compile(r"[A-Za-z0-9_-]{6,16}")
 
 # §10: the optional narrative is capped at a 20s timeout — the deterministic
 # plan card never waits on vLLM longer than that before degrading honestly.
@@ -494,7 +500,15 @@ def get_share(slug: str) -> dict:
     college/major names + the co-branded link, resolved by the 8-char
     ``share_slug`` token. Zero LLM calls (§5.4). Unknown slug -> 404
     ``share_not_found`` in the uniform envelope.
+
+    A slug outside the §8 format ``^[A-Za-z0-9_-]{6,16}$`` can never match
+    a generated token, so it 404s in the same envelope — and the error
+    echo stays bounded even for arbitrarily long path segments.
     """
+    if not SLUG_PATTERN.fullmatch(slug):
+        raise ApiError(
+            404, "share_not_found", f"No shared plan with slug '{slug[:16]}'"
+        )
     with db.connection() as conn:
         row = db.get_plan_by_slug(conn, slug)
         if row is not None:

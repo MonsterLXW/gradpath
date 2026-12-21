@@ -116,6 +116,19 @@ def test_cors_allows_frontend_origin(client):
     }
 
 
+def test_cors_default_names_origin_not_wildcard(client):
+    # Security audit (§9 posture): the committed default names the frontend
+    # origin (FRONTEND_ORIGIN, default http://localhost:8302) — the matching
+    # origin echoes exactly, and an unrelated origin gets NO wildcard ACAO.
+    r = client.get("/health", headers={"Origin": "http://localhost:8302"})
+    assert r.status_code == 200
+    assert r.headers["access-control-allow-origin"] == "http://localhost:8302"
+
+    other = client.get("/health", headers={"Origin": "https://elsewhere.example"})
+    assert other.status_code == 200
+    assert other.headers.get("access-control-allow-origin") is None
+
+
 def test_startup_runs_init_db(monkeypatch, tmp_path):
     db_file = tmp_path / "startup" / "gradpath.db"
     monkeypatch.setattr(db, "DEFAULT_DB_PATH", db_file)

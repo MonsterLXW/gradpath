@@ -216,11 +216,14 @@ def create_app() -> FastAPI:
     """Build the GradPath API app (the module-level :data:`app` below)."""
     app = FastAPI(title="GradPath API", version="1.0.0", lifespan=lifespan)
 
-    # Permissive CORS (template default, architecture.md §9) naming the
-    # frontend origin: Vite dev server on :8302 (state.json / vite.config.ts).
+    # CORS names the frontend origin explicitly (architecture.md §9) instead
+    # of a wildcard: the committed default is the Vite dev/preview server on
+    # :8302 (state.json / vite.config.ts), overridable per deployment via the
+    # FRONTEND_ORIGIN env var. Methods/headers stay permissive (template
+    # default, §9) — the API is a public demo with no credentials in play.
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[FRONTEND_ORIGIN, "*"],
+        allow_origins=[FRONTEND_ORIGIN],
         allow_methods=["*"],
         allow_headers=["*"],
     )
