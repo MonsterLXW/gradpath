@@ -1,0 +1,155 @@
+{
+ "phase": 8,
+ "integration": "GradPath",
+ "date": "2026-12-21",
+ "backend": "http://127.0.0.1:8301",
+ "frontend": "http://127.0.0.1:8302",
+ "note": "corrected re-run: real college/plan IDs from seeded data, 201 expectations; first-pass 4 fails were test-script artifacts (hardcoded id=2, placeholder plan_id, 200-vs-201) \u2014 app responses were correct throughout",
+ "checks": [
+  {
+   "check": "health",
+   "method": "GET",
+   "url": "http://127.0.0.1:8301/health",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"status\":\"ok\",\"llm_model\":\"Qwen4-35B-A3B-Abliterated\",\"llm_reachable\":true}"
+  },
+  {
+   "check": "intake_form",
+   "method": "POST",
+   "url": "http://127.0.0.1:8301/api/intake",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"mode\":\"form\",\"interests\":[\"marine biology\"],\"budget_per_year\":10000,\"preferences\":[],\"llm_used\":false,\"fallback\":false}"
+  },
+  {
+   "check": "intake_chat",
+   "method": "POST",
+   "url": "http://127.0.0.1:8301/api/intake",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"mode\":\"chat\",\"interests\":[\"marine biology\"],\"budget_per_year\":20000,\"preferences\":[],\"llm_used\":true,\"fallback\":false}"
+  },
+  {
+   "check": "majors_demo",
+   "method": "GET",
+   "url": "http://127.0.0.1:8301/api/majors?interest=marine+biology&budget_per_year=10000",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"majors\":[{\"cip_code\":\"CIP4108\",\"name\":\"Marine Biology and Marine Science\",\"category\":\"STEM\",\"colleges\":[{\"college_id\":108486,\"name\":\"Cal State Long Beach\",\"ci"
+  },
+  {
+   "check": "colleges_search",
+   "method": "GET",
+   "url": "http://127.0.0.1:8301/api/colleges?q=community",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"colleges\":[{\"id\":102650,\"name\":\"Community College of Denver\",\"city\":\"Denver\",\"state\":\"CO\",\"control\":\"Public\",\"level\":\"2-year\",\"sticker_price\":4608,\"avg_net_pr"
+  },
+  {
+   "check": "colleges_list",
+   "method": "GET",
+   "url": "http://127.0.0.1:8301/api/colleges?limit=2",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"colleges\":[{\"id\":102928,\"name\":\"Arizona State University Tempe\",\"city\":\"Tempe\",\"state\":\"AZ\",\"control\":\"Public\",\"level\":\"4-year\",\"sticker_price\":24936,\"avg_net"
+  },
+  {
+   "check": "plan_A",
+   "method": "POST",
+   "url": "http://127.0.0.1:8301/api/plan",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"plan\":{\"plan_id\":\"705fb233-8a2f-4764-b549-17bcd54a59ca\",\"share_slug\":\"NrtdiEpA\",\"college_id\":102928,\"college_name\":\"Arizona State University Tempe\",\"cip_code\""
+  },
+  {
+   "check": "share_slug",
+   "method": "GET",
+   "url": "http://127.0.0.1:8301/api/share/NrtdiEpA",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"plan\":{\"plan_id\":\"705fb233-8a2f-4764-b549-17bcd54a59ca\",\"share_slug\":\"NrtdiEpA\",\"college_id\":102928,\"college_name\":\"Arizona State University Tempe\",\"cip_code\""
+  },
+  {
+   "check": "plan_B",
+   "method": "POST",
+   "url": "http://127.0.0.1:8301/api/plan",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"plan\":{\"plan_id\":\"d84e3d67-f1e4-4e53-938f-aaba52fb0353\",\"share_slug\":\"gUlp8B_n\",\"college_id\":104602,\"college_name\":\"Boston University\",\"cip_code\":\"CIP5138\",\"m"
+  },
+  {
+   "check": "save_A",
+   "method": "POST",
+   "url": "http://127.0.0.1:8301/api/saved-plans",
+   "status": 201,
+   "pass": true,
+   "evidence": "{\"saved_id\":\"668fa938-57e7-41d7-9c5e-d17f63660a80\",\"plan_id\":\"705fb233-8a2f-4764-b549-17bcd54a59ca\",\"label\":\"UF Marine Bio\",\"saved_at\":\"2026-12-21T21:17:30Z\"}"
+  },
+  {
+   "check": "save_B",
+   "method": "POST",
+   "url": "http://127.0.0.1:8301/api/saved-plans",
+   "status": 201,
+   "pass": true,
+   "evidence": "{\"saved_id\":\"fe40fde7-fcb6-4dae-bf34-cad931ddb63a\",\"plan_id\":\"d84e3d67-f1e4-4e53-938f-aaba52fb0353\",\"label\":\"Community College Transfer\",\"saved_at\":\"2026-12-21T"
+  },
+  {
+   "check": "saved_list",
+   "method": "GET",
+   "url": "http://127.0.0.1:8301/api/saved-plans",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"saved_plans\":[{\"saved_id\":\"668fa938-57e7-41d7-9c5e-d17f63660a80\",\"label\":\"UF Marine Bio\",\"saved_at\":\"2026-12-21T21:17:30Z\",\"plan\":{\"plan_id\":\"705fb233-8a2f-47"
+  },
+  {
+   "check": "saved_update",
+   "method": "PUT",
+   "url": "http://127.0.0.1:8301/api/saved-plans/668fa938-57e7-41d7-9c5e-d17f63660a80",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"saved_id\":\"668fa938-57e7-41d7-9c5e-d17f63660a80\",\"plan_id\":\"705fb233-8a2f-4764-b549-17bcd54a59ca\",\"label\":\"UF Marine Biology (renamed)\",\"saved_at\":\"2026-12-21"
+  },
+  {
+   "check": "compare_two",
+   "method": "GET",
+   "url": "http://127.0.0.1:8301/api/compare?ids=668fa938-57e7-41d7-9c5e-d17f63660a80,fe40fde7-fcb6-4dae-bf34-cad931ddb63a",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"plans\":[{\"saved_id\":\"668fa938-57e7-41d7-9c5e-d17f63660a80\",\"label\":\"UF Marine Biology (renamed)\",\"college_name\":\"Arizona State University Tempe\",\"major_name\":"
+  },
+  {
+   "check": "explain",
+   "method": "POST",
+   "url": "http://127.0.0.1:8301/api/explain",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"sentences\":[\"The first plan costs $53,160 over four years and projects $58,900 in earnings six years out, with a debt load of $13,160.\",\"The second plan costs"
+  },
+  {
+   "check": "saved_delete",
+   "method": "DELETE",
+   "url": "http://127.0.0.1:8301/api/saved-plans/fe40fde7-fcb6-4dae-bf34-cad931ddb63a",
+   "status": 204,
+   "pass": true,
+   "evidence": ""
+  },
+  {
+   "check": "frontend_shell",
+   "method": "GET",
+   "url": "http://127.0.0.1:8302/",
+   "status": 200,
+   "pass": true,
+   "evidence": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <meta\n  "
+  },
+  {
+   "check": "frontend_proxy_api",
+   "method": "GET",
+   "url": "http://127.0.0.1:8302/api/majors?interest=marine+biology&budget_per_year=10000",
+   "status": 200,
+   "pass": true,
+   "evidence": "{\"majors\":[{\"cip_code\":\"CIP4108\",\"name\":\"Marine Biology and Marine Science\",\"category\":\"STEM\",\"colleges\":[{\"college_id\":108486,\"name\":\"Cal State Long Beach\",\"ci"
+  }
+ ],
+ "summary": "18/18 passed"
+}

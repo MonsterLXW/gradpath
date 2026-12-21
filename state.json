@@ -54,18 +54,24 @@
       ]
     },
     "7": {
-      "status": "running",
-      "note": "sequential dispatch per owner rule (one hf-* agent at a time, no concurrent waves); order t01→t02→t03→t04→t05→t06→t07→t08→t11→t09→t10→t12→t13→t14→t15→t16→t17; commit after each verified task; frontend agents: no in-agent browser verification (orchestrator gates)",
-      "artifacts": []
+      "status": "done",
+      "note": "ALL 17 TASKS DONE+COMMITTED task-by-task: backend 288 tests (t01-t11 routes/services/llm/seed + t17 e2e 10 journeys proving criteria a-d incl LLM-down full loop), frontend 111 tests (t02 shell + t12-t15 six views + t16 integration wiring); runbook scripts/run_demo.md commands verified real",
+      "artifacts": [
+        "app/backend/",
+        "app/frontend/src/",
+        "app/backend/scripts/run_demo.md"
+      ]
     },
     "8": {
-      "status": "pending",
-      "note": "",
-      "artifacts": []
+      "status": "done",
+      "note": "18/18 integration checks PASS: /health + all 12 contract paths live on :8301, frontend dist :8302 + /api proxy; demo arc verified (intake both paths, majors data bars, plan fixture figures, share slug round-trip, saved CRUD, compare deltas, explain); qa/integration.json recorded; first-pass 4 fails were test-script artifacts (hardcoded id, placeholder, 200-vs-201) — app envelopes correct throughout",
+      "artifacts": [
+        "qa/integration.json"
+      ]
     },
     "9": {
-      "status": "pending",
-      "note": "",
+      "status": "running",
+      "note": "hf-qa dispatched (then hf-security sequentially per owner one-agent rule): full suites (288 backend + 111 frontend), browser demo-arc pass + 375/768/1280 screenshots, manifesto slop scan, edge cases, fixes -> qa/report.md + qa/screenshots/; gate: all PASS-or-fixed, security no unfixed Critical/High",
       "artifacts": []
     },
     "10": {
@@ -84,7 +90,7 @@
       "artifacts": []
     }
   },
-  "current_phase": 7,
+  "current_phase": 9,
   "selected_idea": "GradPath — Turn 'I like marine biology' into a financed, earnings-verified education plan: interests in → Scorecard-verified majors → GradBuddy-backed financed plan card + co-branded link → multi-plan comparison. College+ division. Phase-4 re-score 78/100, only finalist on a cash track ($300 GradBuddy). LLM-firewall: full loop works with vLLM down.",
   "ports": {
     "backend": 8301,
