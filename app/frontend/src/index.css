@@ -292,3 +292,149 @@ body {
     text-align: right;
   }
 }
+
+/* --- Shell-owned route states (t16 integration) ----------------------------
+   The #/plan fetch (POST /api/plan on college select) is shell work, so the
+   plan route's loading / error / empty bands live here — the same ledger
+   vocabulary the components use for their own designed states (brief §8).
+   Tokens only; structural departures from the spacing scale are commented. */
+
+/* Screen-reader-only utility at the BASE level — shell-owned markup (the
+   route-change live region) must not depend on a component stylesheet.
+   Identical rule to the components' copies; CSS cascade keeps them equal. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Loading: in-flight stamp row + the indeterminate ruled-line sweep — the
+   ledger motif doing the work of a spinner (brief §7). */
+.route-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+}
+.route-status-text {
+  color: var(--color-ink-soft);
+}
+.route-sweep {
+  height: 2px; /* structural: the sweep track is a hairline-adjacent rule */
+  margin-top: var(--space-4);
+  background: var(--color-bar-track);
+  overflow: hidden;
+  border-radius: var(--radius-sharp);
+}
+.route-sweep-line {
+  width: 25%;
+  height: 2px;
+  background: var(--color-accent);
+  animation: route-sweep calc(var(--duration-slow) * 3) var(--ease-standard) infinite;
+}
+@keyframes route-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(500%);
+  }
+}
+/* Reduced motion: the sweep rests as a full accent rule (component pattern). */
+@media (prefers-reduced-motion: reduce) {
+  .route-sweep-line {
+    animation: none;
+    width: 100%;
+  }
+}
+
+/* Error: rust hairline edge + tint-rust ground, worded envelope message,
+   Retry on the reload lever (brief §6.1/§8 error vocabulary). */
+.route-error {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  max-width: var(--measure-body);
+  border: var(--border-hairline);
+  border-left: var(--border-width-key) solid var(--color-alert);
+  border-radius: var(--radius-sharp);
+  background: var(--color-tint-rust);
+}
+.route-error-code {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-alert);
+}
+.route-error-message {
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+/* Empty: ghost guidance + the accent start affordance (deep link with
+   nothing selected yet — the band points back to the first line). */
+.route-empty {
+  margin-top: var(--space-5);
+  max-width: var(--measure-body);
+}
+.route-empty-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  color: var(--color-ink);
+}
+.route-empty-note {
+  margin: var(--space-2) 0 var(--space-5);
+  color: var(--color-ink-soft);
+}
+
+/* Shell-band action buttons: solid accent / hairline outline (brief §8),
+   44px touch floor, square-to-4px radii — never a browser default. */
+.route-btn-primary,
+.route-btn-outline {
+  min-height: 44px; /* touch-target floor (brief §10.7) */
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.route-btn-primary {
+  border: var(--border-width-hair) solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.route-btn-primary:hover {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+}
+.route-btn-primary:active {
+  border-color: var(--color-accent-press);
+  background: var(--color-accent-press);
+}
+.route-btn-outline {
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  background: transparent;
+  color: var(--color-ink);
+}
+.route-btn-outline:hover {
+  border-color: var(--color-accent);
+  background: var(--color-paper-sunk);
+  color: var(--color-accent);
+}

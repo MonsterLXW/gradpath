@@ -1,5 +1,5 @@
 /**
- * GradPath — app shell (tasks.json t02).
+ * GradPath — app shell (tasks.json t02 shell + t16 integration).
  *
  * View state machine over hash routes (#/intake, #/explore, #/plan, #/saved,
  * #/compare, #/share/:slug) driven by lib/router.ts — zero router/state deps
@@ -7,18 +7,45 @@
  * masthead with a system-honesty stamp slot (live status from /health), a
  * ledger-tab nav, and one ruled band per view.
  *
- * The six view bands below are PLACEHOLDERS: t12–t15 replace their interiors
- * with IntakeView / MajorsView / PlanCard+ShareView / SavedPlansView+CompareView
- * (src/components/*). t16 owns the final integration pass. All styling comes
- * from tokens.css via index.css — no hex, no design values inline.
+ * t16 integration: the six view components (src/components/*) replace the t02
+ * placeholder bands, and the shell owns the demo-arc session state — intake
+ * result, college/major selection, generated plan, compare source — so every
+ * handoff routes + carries context and nothing else (views self-fetch;
+ * components never touch the hash):
+ *
+ *   #/intake   IntakeView      onIntake(result)    → store the reading, → #/explore
+ *   #/explore  MajorsView      onSelect(selection) → POST /api/plan,     → #/plan
+ *   #/plan     PlanCard        onSave / onCompare  → #/saved · #/compare (with the plan)
+ *   #/saved    SavedPlansView  onOpen / onCompare  → #/share/:slug or #/plan · #/intake · #/compare (ids)
+ *   #/compare  CompareView     onBack              → #/saved
+ *   #/share    ShareView       onBack / onAdjust   → #/intake (the form path)
+ *
+ * The #/plan fetch is shell work (POST /api/plan on college select), so the
+ * plan route's loading / error / empty bands live in the shell — same ledger
+ * vocabulary as the components' own designed states (design brief §8).
+ *
+ * A11y pass (t16): skip-to-content link, header/nav/main/footer landmarks,
+ * focus moves to the view h1 on route change (and across the plan route's
+ * phase swaps, so the loading band's heading hands focus to the sheet's),
+ * and a polite live region announces each new view. First load stays quiet —
+ * the skip link keeps the first Tab (t02 law).
  */
 
-import { useEffect, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
-import { getHealth } from "./api";
-import type { HealthStatus } from "./api";
-import { emitRoute, readRoute, subscribe } from "./lib/router";
+import { useEffect, useId, useRef, useState } from "react";
+import type { RefObject } from "react";
+import { ApiError, getHealth, plan } from "./api";
+import type { HealthStatus, IntakeResult, PlanRequest } from "./api";
+import { emitRoute, navigate, readRoute, subscribe } from "./lib/router";
 import type { Route, ViewName } from "./lib/router";
+import CompareView from "./components/CompareView";
+import IntakeView from "./components/IntakeView";
+import MajorsView from "./components/MajorsView";
+import type { MajorsSelection } from "./components/MajorsView";
+import PlanCard from "./components/PlanCard";
+import type { PlanObject } from "./components/PlanCard";
+import SavedPlansView from "./components/SavedPlansView";
+import type { ShelfEntry } from "./components/SavedPlansView";
+import ShareView from "./components/ShareView";
 
 /** Honest health-stamp states: probing → live | offline | unknown (fetch failed). */
 type HealthPhase =
@@ -34,6 +61,37 @@ const NAV_ITEMS: { view: ViewName; num: string; label: string }[] = [
   { view: "saved", num: "04", label: "Saved" },
   { view: "compare", num: "05", label: "Compare" },
 ];
+
+/** Route-change announcements for the polite live region (t16 a11y pass):
+ *  each view named in the ledger's editorial voice. */
+const VIEW_ANNOUNCEMENTS: Record<ViewName, string> = {
+  intake: "Intake — the first line",
+  explore: "Majors — the ledger of majors",
+  plan: "Plan — the financed plan",
+  saved: "Saved — the shelf",
+  compare: "Compare — the decision surface",
+  share: "Shared plan — read-only",
+};
+
+/* --------------------------------------------------------------------------
+   Shell-owned session state for the demo arc (architecture.md §1: in-memory
+   session state, no external state library). Views self-fetch; the shell
+   only routes + carries context (t12–t15 law).
+   -------------------------------------------------------------------------- */
+
+/** The #/plan route's fetch phase — POST /api/plan is shell work (the
+ *  college/major selection maps 1:1 onto the §4.5 request body). */
+type PlanPhase =
+  | { state: "idle" } // deep link, nothing selected yet
+  | { state: "loading" }
+  | { state: "ready"; plan: PlanObject; gradbuddyLink: string | null }
+  | { state: "error"; error: ApiError };
+
+/** What the #/compare route weighs: saved ids from the shelf, or the
+ *  generated plan handed over by the sheet's Compare action. */
+type CompareSource =
+  | { kind: "ids"; ids: string[] }
+  | { kind: "plans"; plans: PlanObject[] };
 
 /**
  * Ledger masthead status stamp (design brief §5): system honesty as letterpress —
@@ -56,29 +114,73 @@ function HealthStamp({ phase }: { phase: HealthPhase }) {
   );
 }
 
-/** One ruled view band: editorial marker line, display title, prose, build note. */
-function ViewBand(props: {
-  num: string;
-  marker: string;
-  title: string;
-  buildNote: string;
+/**
+ * Shell-owned #/plan states (loading / error / empty) — the band scaffolding
+ * matches PlanCard's (marker 03 + the same h1) so the swap from the computing
+ * band to the printed sheet feels continuous (demo-arc law, t16).
+ */
+function PlanRouteBand(props: {
+  phase: PlanPhase;
   headingRef: RefObject<HTMLHeadingElement | null>;
-  children: ReactNode;
+  onRetry: () => void;
+  onStart: () => void;
 }) {
-  const { num, marker, title, buildNote, headingRef, children } = props;
+  const uid = useId();
+  const { phase, headingRef, onRetry, onStart } = props;
   return (
-    <section className="view-band">
+    <section className="view-band" aria-labelledby={`${uid}-title`}>
       <div className="band-inner">
         <p className="marker">
-          <span className="num">{num}</span>
+          <span className="num">03</span>
           <span aria-hidden="true">—</span>
-          <span>{marker}</span>
+          <span>The Artifact</span>
         </p>
-        <h1 className="view-title" tabIndex={-1} ref={headingRef}>
-          {title}
+        <h1 className="view-title" id={`${uid}-title`} tabIndex={-1} ref={headingRef}>
+          The financed plan
         </h1>
-        <div className="view-prose">{children}</div>
-        <p className="label build-note">{buildNote}</p>
+
+        {/* Loading: in-flight stamp + indeterminate ruled-line sweep (brief §7) */}
+        {phase.state === "loading" && (
+          <>
+            <p className="route-status" role="status">
+              <span className="stamp">Ledger · Computing</span>
+              <span className="route-status-text">
+                Costing four years, grant aid, and the debt line…
+              </span>
+            </p>
+            <div className="route-sweep" aria-hidden="true">
+              <div className="route-sweep-line" />
+            </div>
+          </>
+        )}
+
+        {/* Error: the envelope message in the ledger voice, rust accent + Retry */}
+        {phase.state === "error" && (
+          <div className="route-error" role="alert">
+            <p className="num route-error-code">
+              {phase.error.code.replace(/_/g, " ")}
+            </p>
+            <p className="route-error-message">{phase.error.message}</p>
+            <button type="button" className="route-btn-outline" onClick={onRetry}>
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* Empty: a deep link with nothing selected yet — guidance + the
+            accent action back to the first line */}
+        {phase.state === "idle" && (
+          <div className="route-empty">
+            <p className="route-empty-title">No plan generated yet.</p>
+            <p className="route-empty-note">
+              The financed plan is generated from a college pick in the ledger
+              of majors — one sentence in, costs, grants, and loans out.
+            </p>
+            <button type="button" className="route-btn-primary" onClick={onStart}>
+              Start from Intake
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -87,8 +189,17 @@ function ViewBand(props: {
 export default function App() {
   const [route, setRoute] = useState<Route>(() => readRoute());
   const [health, setHealth] = useState<HealthPhase>({ state: "probing" });
+
+  /* Demo-arc session state (the shell's only state beyond route + health). */
+  const [intakeResult, setIntakeResult] = useState<IntakeResult | null>(null);
+  const [selection, setSelection] = useState<MajorsSelection | null>(null);
+  const [planPhase, setPlanPhase] = useState<PlanPhase>({ state: "idle" });
+  const [compareSource, setCompareSource] = useState<CompareSource | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const firstRender = useRef(true);
+  const firstAnnounce = useRef(true);
 
   // Hash routing: nav links and browser back/forward all flow through hashchange.
   useEffect(() => subscribe(setRoute), []);
@@ -110,12 +221,26 @@ export default function App() {
 
   // Move focus to the new view's title on route change (architecture §11) —
   // never on first load, which would steal the first Tab from the skip link.
+  // The plan-phase key extends the move: the shell's loading/error/empty
+  // bands share the sheet's h1, and focus must follow it across the swap
+  // (otherwise the unmounting band's heading strands focus on <body>).
+  const planPhaseKey = route.view === "plan" ? planPhase.state : "";
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
     headingRef.current?.focus();
+  }, [route.view, planPhaseKey]);
+
+  // Route-change announcement (t16 a11y pass): the polite live region names
+  // the new view; the first load stays quiet (the page itself is the first read).
+  useEffect(() => {
+    if (firstAnnounce.current) {
+      firstAnnounce.current = false;
+      return;
+    }
+    setAnnouncement(`View: ${VIEW_ANNOUNCEMENTS[route.view]}`);
   }, [route.view]);
 
   // theme-color straight from the token (no hex outside tokens.css — brief §4 rule).
@@ -132,6 +257,90 @@ export default function App() {
     }
     meta.setAttribute("content", paper);
   }, []);
+
+  /* --- demo-arc handoffs (route + carry context; views self-fetch) -------- */
+
+  /** IntakeView parsed a sentence/form → store the reading, open the majors. */
+  function handleIntake(result: IntakeResult): void {
+    setIntakeResult(result);
+    navigate("explore");
+  }
+
+  /** MajorsView row activated → POST /api/plan with the carried reading,
+   *  then open the artifact (the shell owns this fetch — t16 spec). */
+  function handleSelect(majorSelection: MajorsSelection): void {
+    setSelection(majorSelection);
+    runPlanRequest(majorSelection);
+    navigate("plan");
+  }
+
+  /** The §4.5 request: the selection's college + major, enriched with the
+   *  intake context when the arc carried one (deep links degrade to the
+   *  backend's own defaults — budget_per_year defaults server-side). */
+  function runPlanRequest(majorSelection: MajorsSelection): void {
+    setPlanPhase({ state: "loading" });
+    const body: PlanRequest = {
+      college_id: majorSelection.college_id,
+      cip_code: majorSelection.cip_code,
+    };
+    if (intakeResult?.interests?.length) {
+      body.interests = intakeResult.interests;
+    }
+    if (intakeResult?.budget_per_year != null) {
+      body.budget_per_year = intakeResult.budget_per_year;
+    }
+    plan(body)
+      .then((res) =>
+        setPlanPhase({
+          state: "ready",
+          plan: res.plan,
+          gradbuddyLink: res.gradbuddy_link ?? null,
+        }),
+      )
+      .catch((err: unknown) =>
+        setPlanPhase({
+          state: "error",
+          error:
+            err instanceof ApiError
+              ? err
+              : new ApiError(
+                  "request_failed",
+                  "The plan could not be generated — please try again.",
+                  0,
+                ),
+        }),
+      );
+  }
+
+  /** PlanCard persisted the sheet (api.savePlan already succeeded) → shelf. */
+  function handleSaved(): void {
+    navigate("saved");
+  }
+
+  /** PlanCard's Compare action → the decision surface carrying the plan. */
+  function handleCompareFromPlan(generatedPlan: PlanObject): void {
+    setCompareSource({ kind: "plans", plans: [generatedPlan] });
+    navigate("compare");
+  }
+
+  /** SavedPlansView row opened → the read-only share document when the
+   *  entry carries a slug, else the plan route; the empty-state action
+   *  (entry === null) opens the first line. */
+  function handleOpenEntry(entry: ShelfEntry | null): void {
+    if (!entry) {
+      navigate("intake");
+      return;
+    }
+    const slug = entry.plan.share_slug?.trim();
+    if (slug) navigate("share", slug);
+    else navigate("plan");
+  }
+
+  /** SavedPlansView compare CTA → the decision surface carrying the ids. */
+  function handleCompareFromShelf(ids: string[]): void {
+    setCompareSource({ kind: "ids", ids });
+    navigate("compare");
+  }
 
   return (
     <>
@@ -180,142 +389,77 @@ export default function App() {
       </nav>
 
       <main id="main" className="view-main" tabIndex={-1}>
-        {/* t12 replaces this band with <IntakeView /> (src/components/IntakeView.tsx) */}
+        {/* Route-change announcements (t16 a11y pass) — polite, worded. */}
+        <p className="sr-only" role="status" aria-live="polite">
+          {announcement}
+        </p>
+
+        {/* 01 — Intake: the first line (t12). onIntake carries the reading. */}
         {route.view === "intake" && (
-          <ViewBand
-            num="01"
-            marker="Intake"
-            title="The first line"
-            buildNote="Placeholder · replaced by t12 — IntakeView"
-            headingRef={headingRef}
-          >
-            <p className="lead">
-              One sentence in, a financed plan out. The intake surface is a ruled ledger
-              line — the student&apos;s sentence literally becomes the first entry in the
-              ledger.
-            </p>
-            <p>
-              Dual path: <strong>SAY IT</strong> (a chat line parsed by the local model,
-              with a deterministic keyword fallback when the AI is down) or{" "}
-              <strong>FILL IT</strong> (interests, a mono budget figure, preference
-              stamp-toggles). The parsed result echoes back as ruled ledger entries with
-              mono category codes — &ldquo;we heard you&rdquo; as typography.
-            </p>
-          </ViewBand>
+          <IntakeView onIntake={handleIntake} headingRef={headingRef} />
         )}
 
-        {/* t13 replaces this band with <MajorsView /> (src/components/MajorsView.tsx) */}
+        {/* 02 — Majors: the ledger of majors (t13). The shell carries the
+            intake context; the component self-fetches §4.3. */}
         {route.view === "explore" && (
-          <ViewBand
-            num="02"
-            marker="The Ledger of Majors"
-            title="The ledger of majors"
-            buildNote="Placeholder · replaced by t13 — MajorsView"
+          <MajorsView
+            intake={intakeResult ?? undefined}
+            onSelect={handleSelect}
             headingRef={headingRef}
-          >
-            <p className="lead">
-              Full-width ruled rows, not a card grid: each major is a row of name, mono
-              CIP code, and small-caps category over three hand-rolled data columns.
-            </p>
-            <p>
-              The signature viz: cost, earnings, and graduation bars — with the dashed
-              budget-threshold line drawn across the cost bar, so &ldquo;does this
-              fit?&rdquo; is visible inside the data itself. Real numbers right-aligned
-              in mono, never inside a bar.
-            </p>
-          </ViewBand>
+          />
         )}
 
-        {/* t14 replaces this band with <PlanCard /> (src/components/PlanCard.tsx) */}
-        {route.view === "plan" && (
-          <ViewBand
-            num="03"
-            marker="The Artifact"
-            title="The financed plan"
-            buildNote="Placeholder · replaced by t14 — PlanCard"
-            headingRef={headingRef}
-          >
-            <p className="lead">
-              A printed sheet, not a floating card: hairline border, the only elevation
-              in the app (paper-on-desk), and line items set as ledger rows — grant aid
-              signed and accented, loans in ochre.
-            </p>
-            <p>
-              The accounting double rule closes the totals; headline figures stand in
-              mono at display size; the narrative is the app&apos;s only italic serif
-              prose. A source stamp shows GradBuddy provenance (live / cached /
-              deterministic), and the co-branded link plus save affordances are always
-              visible, never icon-only.
-            </p>
-          </ViewBand>
-        )}
+        {/* 03 — Plan: the artifact (t14). Ready → the sheet; otherwise the
+            shell's computing/error/empty bands (the §4.5 fetch is shell work). */}
+        {route.view === "plan" &&
+          (planPhase.state === "ready" ? (
+            <PlanCard
+              plan={planPhase.plan}
+              gradbuddyLink={planPhase.gradbuddyLink}
+              onSave={handleSaved}
+              onCompare={handleCompareFromPlan}
+              headingRef={headingRef}
+            />
+          ) : (
+            <PlanRouteBand
+              phase={planPhase}
+              headingRef={headingRef}
+              onRetry={() => selection && runPlanRequest(selection)}
+              onStart={() => navigate("intake")}
+            />
+          ))}
 
-        {/* t14 replaces this band with <ShareView /> (src/components/ShareView.tsx) */}
-        {route.view === "share" && (
-          <ViewBand
-            num="06"
-            marker="Shared Plan"
-            title="The document at a glance"
-            buildNote="Placeholder · replaced by t14 — ShareView"
-            headingRef={headingRef}
-          >
-            <p className="lead">
-              Journey B: the read-only sheet a counselor or parent opens from a share
-              link — no save or edit chrome, just the plan, the co-brand stamp row, and
-              an ADJUST affordance that opens the form path.
-            </p>
-            <p>
-              A bad slug never hits a browser default: it renders a designed ledger 404
-              (rust hairline band, one accent-outline action, &ldquo;START A NEW
-              PLAN&rdquo;).
-            </p>
-          </ViewBand>
-        )}
-
-        {/* t15 replaces this band with <SavedPlansView /> (src/components/SavedPlansView.tsx) */}
+        {/* 04 — Saved: the shelf (t15). The component self-fetches §4.8. */}
         {route.view === "saved" && (
-          <ViewBand
-            num="04"
-            marker="The Shelf"
-            title="The shelf"
-            buildNote="Placeholder · replaced by t15 — SavedPlansView"
+          <SavedPlansView
+            onOpen={handleOpenEntry}
+            onCompare={handleCompareFromShelf}
             headingRef={headingRef}
-          >
-            <p className="lead">
-              A shelf of ruled ledger rows: inline-editable label (mono character
-              counter, 80 max), college + major beneath, 4-year total right-aligned in
-              mono, saved date in mono-sm.
-            </p>
-            <p>
-              Actions stay worded — OPEN, DELETE — with a ledger-mark checkbox for
-              compare selection; picking 2–3 plans raises the ruled compare tray, the
-              bridge to the decision surface.
-            </p>
-          </ViewBand>
+          />
         )}
 
-        {/* t15 replaces this band with <CompareView /> (src/components/CompareView.tsx) */}
+        {/* 05 — Compare: the decision surface (t15). ids from the shelf, or
+            the generated plan from the sheet's Compare action. */}
         {route.view === "compare" && (
-          <ViewBand
-            num="05"
-            marker="The Decision Surface"
-            title="The decision surface"
-            buildNote="Placeholder · replaced by t15 — CompareView"
+          <CompareView
+            ids={compareSource?.kind === "ids" ? compareSource.ids : undefined}
+            plans={
+              compareSource?.kind === "plans" ? compareSource.plans : undefined
+            }
+            onBack={() => navigate("saved")}
             headingRef={headingRef}
-          >
-            <p className="lead">
-              The densest screen: a true semantic table — 2–3 plan columns against fixed
-              rows (4-yr total, projected earnings, debt load, payback ratio), sticky
-              label column on horizontal scroll.
-            </p>
-            <p>
-              The deltas ARE the product: signed mono figures with small-caps row
-              labels, direction worded or marked (+/− signs, ruled triangle) — never
-              color alone. Below the table, the verdict band: plain-language tradeoff
-              sentences in italic serif with a source stamp (QWEN · LIVE or
-              TEMPLATE · OFFLINE).
-            </p>
-          </ViewBand>
+          />
+        )}
+
+        {/* 06 — Share: the document at a glance (t14, Journey B). Standalone
+            link view — no intake state required; the slug rides the hash. */}
+        {route.view === "share" && (
+          <ShareView
+            slug={route.param}
+            onBack={() => navigate("intake")}
+            onAdjust={() => navigate("intake")}
+            headingRef={headingRef}
+          />
         )}
       </main>
 
