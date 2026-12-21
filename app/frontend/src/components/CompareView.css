@@ -1,0 +1,546 @@
+/* ==========================================================================
+   GradPath — CompareView (t15): the decision surface — a true semantic
+   table (plans as columns, the four ledger lines as rows) over a deltas
+   band, the deterministic summary, and the opt-in verdict band.
+   Component CSS only; every color/radius/spacing/motion value is a
+   tokens.css custom property — no hex, no design literals outside the token
+   file (design brief §4/§13). Reuses the shell base utilities from
+   index.css (.view-band, .band-inner, .marker, .view-title, .view-prose,
+   .label, .stamp*, .num). Self-contained button/skeleton/sweep recipes
+   (t12–t14 precedent). Structural dimensions are commented where they
+   depart from the spacing scale.
+   ========================================================================== */
+
+/* Screen-reader-only utility (the table caption) -------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Selection counter: the 2–3 constraint surfaced while weighing --------- */
+.compare-counter {
+  margin: 0 0 var(--space-4);
+}
+
+/* Truncation note (>3 given): worded, ink-soft, never silent ------------- */
+.compare-truncate {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+/* --- The table: sticky label column on horizontal scroll (brief §6.6) ---- */
+.compare-scroll {
+  margin-top: var(--space-5);
+  overflow-x: auto;
+  background: var(--color-paper-raised);
+  border: var(--border-hairline) solid var(--color-rule);
+  border-radius: var(--radius-sharp);
+}
+.compare-table {
+  width: 100%;
+  /* structural: the table keeps its columns readable inside the scroll —
+     below this the sticky label column takes over */
+  min-width: 560px;
+  border-collapse: collapse;
+}
+.compare-table th,
+.compare-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-hairline);
+  text-align: right; /* numerals right-align — the ledger discipline (§3) */
+  vertical-align: top;
+}
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td {
+  border-bottom: none;
+}
+/* Corner + row-head column: small-caps ledger labels, sticky left so the
+   metric identity survives horizontal scroll (brief §6.6) */
+.compare-corner,
+.compare-metric {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-paper-raised);
+  border-right: var(--border-width-hair) solid var(--color-rule-strong);
+  text-align: left;
+  white-space: nowrap;
+}
+/* Plan column heads: the plan identity — display voice label over the
+   body-voice college/major; the emphasized rule closes the head */
+.compare-plan-head {
+  display: table-cell;
+  text-align: left;
+  border-bottom: var(--border-rule);
+  min-width: 180px; /* structural: a plan column keeps its measure */
+}
+.compare-plan-head .compare-plan-label,
+.compare-plan-head .compare-plan-college,
+.compare-plan-head .compare-plan-major {
+  display: block;
+}
+.compare-plan-label {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+.compare-plan-college {
+  margin-top: var(--space-1);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+.compare-plan-major {
+  font-size: var(--text-data-sm);
+  color: var(--color-ink-soft);
+}
+.compare-plan-ghost {
+  font-style: italic;
+  color: var(--color-ink-faint);
+}
+/* Metric cells: the figures — mono, tabular, display-adjacent size so the
+   decision numbers stand; best cells carry the tint-pine ground + stamp */
+.compare-cell {
+  font-size: var(--text-data-lg);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink);
+}
+.compare-figure {
+  display: block;
+}
+.compare-best {
+  background: var(--color-tint-pine);
+}
+.compare-best .compare-best-stamp {
+  display: inline-block;
+  margin-top: var(--space-2);
+}
+
+/* --- The gaps: signed ledger entries — positive magnitudes worded as
+   savings/spread; +/− signs and words carry direction, never color alone
+   (brief §6.6/§10.5) ------------------------------------------------------ */
+.compare-deltas {
+  margin-top: var(--space-6);
+}
+.delta-rows {
+  display: grid;
+  margin: var(--space-3) 0 0;
+}
+.delta-row {
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-hairline);
+  /* entries reveal in sequence — the gaps are computed, then read (§7) */
+  animation: delta-row-in var(--motion-base) var(--ease-standard) both;
+  animation-delay: calc(var(--motion-stagger) * var(--i, 0));
+}
+.delta-row:last-child {
+  border-bottom: none;
+}
+@keyframes delta-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.delta-figure {
+  margin: 0;
+  font-size: var(--text-data-lg);
+  font-weight: var(--weight-semibold);
+}
+.delta-positive {
+  color: var(--color-delta-positive); /* the signed + carries the direction */
+}
+.delta-neutral {
+  color: var(--color-delta-neutral); /* a spread is a span, not a win/loss */
+}
+.delta-note {
+  margin: 0;
+  max-width: var(--measure-body);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+/* ≥640px: label | figure | note read across one ruled line */
+@media (min-width: 640px) {
+  .delta-row {
+    grid-template-columns: minmax(150px, auto) auto minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .delta-row .label {
+    align-self: baseline;
+  }
+}
+
+/* --- The verdict's deterministic close: summary in the display voice ---- */
+.compare-summary {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--border-rule);
+}
+.compare-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.compare-summary-line {
+  margin: var(--space-3) 0 0;
+  max-width: var(--measure-body);
+  font-family: var(--font-display);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
+}
+
+/* --- The tradeoffs: opt-in verdict band (brief §6.6) --------------------- */
+.compare-explain {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline);
+}
+.compare-explain-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+/* The toggle: a square stamp-toggle (2px radius, ink outline, small caps) —
+   tint-pine + accent when expanded; not a rounded pill (brief §6.1/§8) */
+.compare-explain-toggle {
+  min-height: 44px; /* touch-target floor (brief §10.7) */
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-paper-raised);
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.compare-explain-toggle:hover {
+  background: var(--color-paper-sunk);
+}
+.compare-explain-toggle[aria-expanded="true"] {
+  background: var(--color-tint-pine);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.compare-explain-toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.compare-explain-panel {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+/* Explain loading: ledger-voice status + the ruled-line sweep */
+.compare-explain-loading {
+  display: grid;
+  gap: var(--space-3);
+}
+.compare-explain-loading-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.compare-explain-loading-text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+/* The verdict sentences: the app's italic serif narrative voice at the
+   narrative measure (brief §3/§6.4/§6.6) */
+.compare-verdict {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.compare-verdict-body {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure-narrative);
+}
+.compare-verdict-sentence {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body);
+  color: var(--color-ink-soft);
+  /* sentences reveal in sequence — the tradeoffs are written, then read */
+  animation: delta-row-in var(--motion-base) var(--ease-standard) both;
+  animation-delay: calc(var(--motion-stagger) * var(--i, 0));
+}
+/* Worded absence line (degraded explain payloads) — ghost voice */
+.compare-ghost-line {
+  margin: 0;
+  font-size: var(--text-small);
+  font-style: italic;
+  color: var(--color-ink-faint);
+}
+
+/* --- Loading: ruled-cell skeleton — the table's shape pre-data + the
+   indeterminate ruled-line sweep (brief §6.6/§7) --------------------------- */
+.compare-loading {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+.compare-loading-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.compare-loading-text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.compare-sweep {
+  height: 2px; /* structural: the sweep track is a hairline-adjacent rule */
+  background: var(--color-bar-track);
+  overflow: hidden;
+  border-radius: var(--radius-sharp);
+}
+.compare-sweep-line {
+  width: 25%;
+  height: 2px;
+  background: var(--color-accent);
+  animation: compare-sweep calc(var(--duration-slow) * 3) var(--ease-standard) infinite;
+}
+@keyframes compare-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(500%);
+  }
+}
+/* Reduced motion: the sweep becomes a static full-width accent rule —
+   state still reads, nothing travels (tokens.css override covers the rest). */
+@media (prefers-reduced-motion: reduce) {
+  .compare-sweep-line {
+    animation: none;
+    width: 100%;
+  }
+}
+.compare-skeleton {
+  margin-top: var(--space-4);
+  display: grid;
+  gap: 0;
+  background: var(--color-paper-raised);
+  border: var(--border-hairline) solid var(--color-rule);
+  border-radius: var(--radius-sharp);
+  padding: var(--space-2) var(--space-4);
+}
+.compare-sk-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-hairline);
+}
+.compare-sk-row:last-child {
+  border-bottom: none;
+}
+.compare-sk-head {
+  border-bottom: var(--border-rule);
+}
+/* Corner + row-head ghosts take the label column's share */
+.compare-sk-corner {
+  flex: 1 1 30%;
+  display: grid;
+  gap: var(--space-2);
+  align-content: center;
+  min-width: 0;
+}
+/* Plan-column ghosts share the rest equally */
+.compare-sk-cell {
+  flex: 1 1 0;
+  display: grid;
+  gap: var(--space-2);
+  align-content: center;
+  min-width: 0;
+}
+.compare-sk-line {
+  height: 14px; /* structural: ghost of a figure line */
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sharp);
+}
+.compare-sk-line-strong {
+  height: 18px; /* structural: ghost of the display-voice plan label */
+  width: 70%;   /* structural: label ghost length */
+}
+.compare-sk-line-thin {
+  height: 12px; /* structural: ghost of a small context line */
+  width: 85%;   /* structural: context ghost length */
+}
+
+/* --- Error: the rust band recipe (t12–t14) — envelope code in mono ledger
+   voice + worded message + Retry ------------------------------------------- */
+.compare-error {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  background: var(--color-tint-rust);
+  border: var(--border-width-hair) solid var(--color-alert);
+  border-top: var(--border-width-key) solid var(--color-alert);
+  border-radius: var(--radius-sm);
+}
+.compare-error p {
+  margin: 0;
+}
+.compare-error-code {
+  font-size: var(--text-data-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-alert);
+}
+.compare-error-message {
+  font-size: var(--text-body);
+  color: var(--color-alert);
+}
+/* Explain-band error: the same recipe, scoped inside the panel */
+.compare-explain-error {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-tint-rust);
+  border: var(--border-width-hair) solid var(--color-alert);
+  border-top: var(--border-width-key) solid var(--color-alert);
+  border-radius: var(--radius-sm);
+}
+.compare-explain-error p {
+  margin: 0;
+}
+.compare-explain-error-code {
+  font-size: var(--text-data-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-alert);
+}
+.compare-explain-error-message {
+  font-size: var(--text-body);
+  color: var(--color-alert);
+}
+
+/* --- Empty: the constraint band — guidance + the accent action back to
+   the shelf (brief §6.6 "<2 plans selected") ------------------------------- */
+.compare-empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-top: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-paper-raised);
+  border: var(--border-hairline) solid var(--color-rule);
+  border-radius: var(--radius-sharp);
+}
+.compare-empty-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+.compare-empty-note {
+  margin: 0;
+  max-width: var(--measure-body);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+/* --- Buttons: the ledger recipes (t12/t14 pair, self-contained) — primary
+   = solid accent, outline = ink border warming to accent on hover. Focus
+   rings token-driven; on the accent fill the ring is ink (brief §8). ----- */
+.compare-btn-primary,
+.compare-btn-outline {
+  min-height: 44px; /* touch-target floor (brief §10.7) */
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.compare-btn-primary {
+  background: var(--color-accent);
+  border: none;
+  color: var(--color-on-accent);
+}
+.compare-btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+.compare-btn-primary:active:not(:disabled) {
+  background: var(--color-accent-press);
+}
+.compare-btn-primary:focus-visible {
+  outline: var(--focus-ring-contrast);
+  outline-offset: var(--focus-offset);
+}
+.compare-btn-outline {
+  background: transparent;
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  color: var(--color-ink);
+}
+.compare-btn-outline:hover:not(:disabled) {
+  background: var(--color-paper-sunk);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.compare-btn-outline:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Mobile-first: the scroll container carries the table below 640px (sticky
+   label column + horizontal scroll — brief §9 "composed, not collapsed").
+   ≥640px: the deltas read across one ruled line (above). */

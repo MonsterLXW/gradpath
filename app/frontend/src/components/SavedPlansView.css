@@ -1,0 +1,587 @@
+/* ==========================================================================
+   GradPath — SavedPlansView (t15): the shelf of ruled ledger rows.
+   Component CSS only; every color/radius/spacing/motion value is a
+   tokens.css custom property — no hex, no design literals outside the token
+   file (design brief §4/§13). Reuses the shell base utilities from
+   index.css (.view-band, .band-inner, .marker, .view-title, .view-prose,
+   .label, .stamp*, .num). Self-contained button/skeleton/sweep recipes
+   (t12–t14 precedent — the shelf view renders without the other views'
+   CSS loaded). Structural dimensions are commented where they depart from
+   the spacing scale.
+   ========================================================================== */
+
+/* Shelf rows: ruled bands, not cards (brief §6.5). Each row is a flex
+   composition — check + label block | figures | date + actions — that
+   re-composes (stacks) on mobile rather than collapsing. */
+.shelf-rows {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+}
+.shelf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-2);
+  border-bottom: var(--border-hairline);
+  /* rows reveal in sequence — entries appear because the ledger wrote
+     them in order (brief §7) */
+  animation: shelf-row-in var(--motion-base) var(--ease-standard) both;
+  animation-delay: calc(var(--motion-stagger) * var(--i, 0));
+  transition: background-color var(--motion-fast);
+}
+.shelf-row:hover {
+  background: var(--color-paper-sunk);
+}
+/* Selected: the 2px accent left-edge rule — the selection state is marked
+   (rule + checked box + tray counter), never color alone (brief §10.5). */
+.shelf-row-selected {
+  border-left: var(--border-width-key) solid var(--color-accent);
+  padding-left: calc(var(--space-2) - var(--border-width-hair));
+}
+@keyframes shelf-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.shelf-row-main {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex: 1 1 260px; /* structural: the label block keeps its measure */
+  min-width: 0;
+}
+
+/* The ledger-mark checkbox: square, ink outline, paper ground; accent fill
+   + paper check when selected (brief §6.5/§8 checkbox row). The ✓ mark is
+   a real glyph on a worded aria-label — never icon-only, never color-alone. */
+.shelf-check {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-top: var(--space-1); /* structural: optical baseline against the label */
+}
+.shelf-check input {
+  appearance: none;
+  width: var(--space-5); /* 24px mark — token spacing, square per §5 */
+  height: var(--space-5);
+  background: var(--color-paper-raised);
+  border: var(--border-width-key) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+.shelf-check input:hover:not(:disabled) {
+  border-color: var(--color-ink-soft);
+}
+.shelf-check input:checked {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.shelf-check input:checked ~ .shelf-check-mark {
+  opacity: 1;
+}
+.shelf-check input:disabled {
+  background: var(--color-paper-sunk);
+  border-color: var(--color-rule-strong);
+  cursor: not-allowed;
+}
+.shelf-check input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.shelf-check-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-on-accent);
+  font-size: var(--text-data-sm);
+  font-weight: var(--weight-bold);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-fast);
+}
+
+/* Row identity: label in the display voice, college + major beneath in the
+   body voice (brief §6.5) */
+.shelf-id {
+  min-width: 0;
+}
+.shelf-label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+.shelf-context {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+.shelf-context-ghost {
+  font-style: italic;
+  color: var(--color-ink-faint);
+}
+
+/* Inline rename editor (brief §8 inline-label row): paper-raised input +
+   accent ring, mono counter, worded rust validation */
+.shelf-edit {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.shelf-edit-input {
+  width: 100%;
+  min-height: 44px; /* touch-target floor (brief §10.7) */
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-paper-raised);
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+}
+.shelf-edit-input::placeholder {
+  color: var(--color-ink-faint);
+  opacity: 1;
+}
+.shelf-edit-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.shelf-edit-input-invalid {
+  border-color: var(--color-alert);
+}
+.shelf-edit-counter {
+  margin: 0;
+  font-size: var(--text-data-sm);
+  color: var(--color-ink-faint);
+  text-align: right;
+}
+.shelf-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.shelf-field-error {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-alert);
+}
+
+/* Key figures: small-caps label over a right-aligned mono figure — the
+   totals scan vertically (brief §3/§6.5) */
+.shelf-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+}
+.shelf-figure {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: end;
+  text-align: right;
+}
+.shelf-figure dd {
+  margin: 0;
+  font-size: var(--text-data);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink);
+}
+
+/* Side zone: saved date (mono-sm) over the worded action row */
+.shelf-row-side {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: end;
+  margin-left: auto;
+}
+.shelf-date {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+.shelf-date .num {
+  font-size: var(--text-data-sm);
+  color: var(--color-ink-soft);
+}
+.shelf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+/* Delete confirmation: an in-row ruled band (confirm-in-UI, never
+   window.confirm) — rust keyline over paper, worded Remove/Keep */
+.shelf-confirm {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-paper-raised);
+  border: var(--border-hairline) solid var(--color-rule);
+  border-top: var(--border-width-key) solid var(--color-alert);
+  border-radius: var(--radius-sm);
+}
+.shelf-confirm-text {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink);
+}
+.shelf-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Buttons: the ledger recipes (t12/t14 pair, self-contained) — primary =
+   solid accent, outline = ink border warming to accent on hover, danger =
+   rust outline filling rust on hover (brief §8). Focus rings token-driven;
+   on the accent fill the ring is ink. */
+.shelf-btn-primary,
+.shelf-btn-outline,
+.shelf-btn-danger {
+  min-height: 44px; /* touch-target floor (brief §10.7) */
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.shelf-btn-primary {
+  background: var(--color-accent);
+  border: none;
+  color: var(--color-on-accent);
+}
+.shelf-btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+.shelf-btn-primary:active:not(:disabled) {
+  background: var(--color-accent-press);
+}
+.shelf-btn-primary:focus-visible {
+  outline: var(--focus-ring-contrast);
+  outline-offset: var(--focus-offset);
+}
+.shelf-btn-primary:disabled {
+  background: var(--color-bar-track);
+  color: var(--color-ink-faint);
+  cursor: not-allowed;
+}
+.shelf-btn-outline {
+  background: transparent;
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  color: var(--color-ink);
+}
+.shelf-btn-outline:hover:not(:disabled) {
+  background: var(--color-paper-sunk);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.shelf-btn-outline:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.shelf-btn-danger {
+  background: transparent;
+  border: var(--border-width-hair) solid var(--color-alert);
+  color: var(--color-alert);
+}
+.shelf-btn-danger:hover:not(:disabled) {
+  background: var(--color-tint-rust);
+}
+.shelf-btn-danger:active:not(:disabled) {
+  background: var(--color-alert);
+  border-color: var(--color-alert);
+  color: var(--color-on-alert);
+}
+.shelf-btn-danger:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+/* Compact variant for in-row edit actions — same touch floor, tighter pad */
+.shelf-btn-sm {
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Compare tray: fixed bottom tray (brief §6.5) — ruled top edge,
+   --shadow-tray, --z-tray; raises because selection state changed (§7).
+   The reduced-motion token override in tokens.css makes the raise instant
+   for free. */
+.shelf-tray {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-tray);
+  background: var(--color-paper-raised);
+  border-top: var(--border-width-key) solid var(--color-rule-strong);
+  box-shadow: var(--shadow-tray);
+  padding-inline: var(--grid-margin);
+  animation: shelf-tray-in var(--motion-base) var(--ease-standard) both;
+}
+@keyframes shelf-tray-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.shelf-tray-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-block: var(--space-3);
+}
+.shelf-tray-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.shelf-tray-counter {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.shelf-tray-counter .num {
+  color: var(--color-accent);
+}
+.shelf-tray-hint {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+.shelf-tray-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* Tray clearance: the fixed tray covers the band's bottom rule — deepen
+   the padding so the last row never hides under it (composed from tokens). */
+.shelf-band-trayed {
+  padding-bottom: calc(var(--space-9) + var(--space-6));
+}
+
+/* Loading: ledger-voice status line + indeterminate ruled-line sweep +
+   ruled ghost rows mirroring the shelf anatomy (brief §6.3/§7) */
+.shelf-loading {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.shelf-loading-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.shelf-loading-text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.shelf-sweep {
+  height: 2px; /* structural: the sweep track is a hairline-adjacent rule */
+  background: var(--color-bar-track);
+  overflow: hidden;
+  border-radius: var(--radius-sharp);
+}
+.shelf-sweep-line {
+  width: 25%;
+  height: 2px;
+  background: var(--color-accent);
+  animation: shelf-sweep calc(var(--duration-slow) * 3) var(--ease-standard) infinite;
+}
+@keyframes shelf-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(500%);
+  }
+}
+/* Reduced motion: the sweep becomes a static full-width accent rule —
+   state still reads, nothing travels (tokens.css override covers the rest). */
+@media (prefers-reduced-motion: reduce) {
+  .shelf-sweep-line {
+    animation: none;
+    width: 100%;
+  }
+}
+.shelf-skeleton {
+  margin-top: var(--space-4);
+  display: grid;
+  gap: 0;
+  background: var(--color-paper-raised);
+  border: var(--border-hairline) solid var(--color-rule);
+  border-radius: var(--radius-sharp);
+  padding: var(--space-2) var(--space-4);
+}
+.shelf-sk-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: var(--border-hairline);
+}
+.shelf-sk-row:last-child {
+  border-bottom: none;
+}
+.shelf-sk-check {
+  flex: 0 0 auto;
+  width: var(--space-5); /* ghost of the 24px ledger mark */
+  height: var(--space-5);
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sm);
+}
+.shelf-sk-id {
+  flex: 1 1 auto;
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.shelf-sk-line {
+  height: 14px; /* structural: ghost of a body-voice line */
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sharp);
+}
+.shelf-sk-line-strong {
+  height: 18px; /* structural: ghost of the display-voice label */
+  width: 55%;   /* structural: label ghost length */
+}
+.shelf-sk-line-thin {
+  height: 12px; /* structural: ghost of the small context line */
+  width: 75%;   /* structural: context ghost length */
+}
+.shelf-sk-figs {
+  display: flex;
+  gap: var(--space-4);
+  flex: 0 0 auto;
+}
+.shelf-sk-fig {
+  width: 72px;  /* structural: ghost of a mono figure block */
+  height: 28px;
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sharp);
+}
+
+/* Error: the rust band recipe (t12–t14) — envelope code in mono ledger
+   voice + worded message + Retry */
+.shelf-error {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-tint-rust);
+  border: var(--border-width-hair) solid var(--color-alert);
+  border-top: var(--border-width-key) solid var(--color-alert);
+  border-radius: var(--radius-sm);
+}
+.shelf-error p {
+  margin: 0;
+}
+.shelf-error-code {
+  font-size: var(--text-data-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-alert);
+}
+.shelf-error-message {
+  font-size: var(--text-body);
+  color: var(--color-alert);
+}
+
+/* Empty: ruled blank shelf — hairline ghost rules over worded guidance +
+   the accent start affordance (brief §6.5 empty state) */
+.shelf-empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-top: var(--space-6);
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-paper-raised);
+  border: var(--border-hairline) solid var(--color-rule);
+  border-radius: var(--radius-sharp);
+}
+.shelf-empty-rules {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  padding-bottom: var(--space-2);
+}
+.shelf-empty-rule {
+  height: var(--border-width-hair); /* the blank shelf's ruling */
+  background: var(--color-rule);
+}
+.shelf-empty-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+.shelf-empty-note {
+  margin: 0;
+  max-width: var(--measure-body);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+/* Mobile-first: the side zone drops under the figures at full width.
+   ≥640px: the row keeps its three-zone composition inline (brief §9 —
+   composed, not collapsed). */
+@media (max-width: 639px) {
+  .shelf-row-side {
+    justify-items: start;
+    margin-left: 0;
+    width: 100%;
+  }
+  .shelf-actions {
+    justify-content: flex-start;
+  }
+}
+@media (min-width: 640px) {
+  .shelf-rows {
+    margin-top: var(--space-6);
+  }
+}
