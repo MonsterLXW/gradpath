@@ -1,0 +1,32 @@
+# GradPath backend — OPTIONAL local-only image (prepared, never published).
+# The demo runs fine without Docker (bare-metal: ../app/backend/scripts/run_demo.md).
+# Build context: app/backend/ (see docker-compose.yml).
+
+FROM python:3.14-slim
+
+WORKDIR /app
+
+# Dependencies first (layer cache); requirements.txt carries fastapi/uvicorn/requests/httpx/pytest.
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Explicit COPY list instead of `COPY . .` — keeps .env (secrets), __pycache__,
+# and the local data/ DB out of the image. The data dir is a mounted volume.
+COPY main.py db.py llm.py prompts.py scorecard.py gradbuddy.py seed.py schema.sql ./
+COPY routers/ ./routers/
+COPY services/ ./services/
+COPY seed_data/ ./seed_data/
+COPY scripts/ ./scripts/
+COPY tests/ ./tests/
+
+# /app/data is the SQLite home (db.py default resolves to /app/data/gradpath.db
+# in-container); docker-compose mounts ../app/backend/data there so the seeded
+# DB persists. Empty dir? Run: docker compose exec backend python -I seed.py
+
+EXPOSE 8301
+
+# Production run: no --reload; bind 0.0.0.0 so the published :8301 is reachable.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8301/health', timeout=3).status==200 else 1)"
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8301"]

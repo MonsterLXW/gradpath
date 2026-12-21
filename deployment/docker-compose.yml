@@ -1,0 +1,38 @@
+# GradPath — OPTIONAL local-only container stack (prepared, never published).
+# The demo runs fine WITHOUT Docker: bare-metal path = ../app/backend/scripts/run_demo.md.
+#
+# Usage:
+#   cd deployment
+#   cp .env.example .env        # fill VLLM_API_KEY (never committed)
+#   docker compose up --build   # backend :8301, frontend :8302
+#
+# First run with an empty host data dir — seed inside the container:
+#   docker compose exec backend python -I seed.py
+#
+# Env interpolation reads deployment/.env (or the shell environment); defaults
+# below match the code's built-in defaults so an empty .env still boots.
+
+services:
+  backend:
+    build:
+      context: ../app/backend
+      dockerfile: ../../deployment/Dockerfile.backend
+    ports:
+      - "8301:8301"
+    environment:
+      VLLM_BASE_URL: ${VLLM_BASE_URL:-https://fih.luranix.win/v1}
+      VLLM_MODEL: ${VLLM_MODEL:-Qwen4-35B-A3B-Abliterated}
+      VLLM_API_KEY: ${VLLM_API_KEY:-}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8302}
+    volumes:
+      # Persist the seeded SQLite DB across rebuilds (db.py default: /app/data/gradpath.db).
+      - ../app/backend/data:/app/data
+
+  frontend:
+    build:
+      context: ../app/frontend
+      dockerfile: ../../deployment/Dockerfile.frontend
+    ports:
+      - "8302:8302"
+    depends_on:
+      - backend
