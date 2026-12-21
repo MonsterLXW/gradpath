@@ -1,0 +1,449 @@
+/* ==========================================================================
+   GradPath — MajorsView (t13): the ledger of majors with Scorecard data bars.
+   Component CSS only; every color/radius/spacing/motion value is a tokens.css
+   custom property — no hex, no design literals outside the token file
+   (design brief §4/§13). Reuses the shell base utilities from index.css
+   (.view-band, .band-inner, .marker, .view-title, .label, .stamp*, .num).
+   Structural dimensions (bar height, touch floor, skeleton widths) are
+   commented where they depart from the spacing scale — t12 precedent.
+   ========================================================================== */
+
+/* Screen-reader-only utility — mirrors the t12 IntakeView rule so this
+   component file stays self-contained (identical declarations, no clash). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Head + lead -------------------------------------------------------------- */
+.majors-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.majors-head .view-title {
+  margin-bottom: 0; /* the lead carries the spacing, not the flex head */
+}
+.majors-lead {
+  margin: var(--space-4) 0 0;
+  max-width: var(--measure-body);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
+}
+
+/* Context band: ruled strip above the rows — the current reading + levers
+   (brief §6.2 "filter/sort controls … in a ruled band above the rows"). */
+.majors-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-block: var(--space-3);
+  border-top: var(--border-rule);
+  border-bottom: var(--border-hairline);
+}
+.context-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.context-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.context-count {
+  /* "6 majors" — the mono figure rides inside the small-caps label */
+  color: var(--color-ink-soft);
+}
+/* Ghost stamp: the unset reading ("All interests" / "Any budget") — dashed
+   ink-faint outline on paper, worded (never color alone, brief §10.5). */
+.stamp-ghost {
+  background: transparent;
+  border-style: dashed;
+  color: var(--color-ink-faint);
+}
+/* Threshold legend: the signature dashed mark explained once, in ledger
+   voice — a 1px dashed ink swatch on the token line color. */
+.threshold-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-2);
+}
+.threshold-swatch {
+  width: 24px; /* structural: legend swatch length */
+  border-top: var(--border-width-hair) dashed var(--color-budget-line);
+}
+
+/* Outline action button (self-contained; same recipe as the t12 pair) ----- */
+.majors-btn-outline {
+  min-height: 44px; /* touch-target floor (brief §10.7) */
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.majors-btn-outline:hover {
+  background: var(--color-paper-sunk);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Loading: status line + indeterminate ruled-line sweep + skeleton rows ---- */
+.majors-loading {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.loading-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.loading-text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.ledger-sweep {
+  height: 2px; /* structural: the sweep track is a hairline-adjacent rule */
+  background: var(--color-bar-track);
+  overflow: hidden;
+  border-radius: var(--radius-sharp);
+}
+.ledger-sweep-line {
+  width: 25%;
+  height: 2px;
+  background: var(--color-accent);
+  animation: majors-sweep calc(var(--duration-slow) * 3) var(--ease-standard) infinite;
+}
+@keyframes majors-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(500%);
+  }
+}
+/* Reduced motion: the sweep becomes a static full-width accent rule —
+   state still reads, nothing travels (tokens.css override covers the rest). */
+@media (prefers-reduced-motion: reduce) {
+  .ledger-sweep-line {
+    animation: none;
+    width: 100%;
+  }
+}
+/* Skeleton: ruled ghost bands mirroring the real row anatomy — title rule +
+   name ghost + three bar-track ghosts (the data-viz shape, pre-data). */
+.skeleton {
+  margin-top: var(--space-4);
+}
+.sk-block {
+  margin-bottom: var(--space-5);
+}
+.sk-title {
+  height: 20px; /* structural: ghost of the display-voice major name */
+  width: 42%;   /* structural: title rule length */
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sharp);
+}
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: var(--grid-gutter);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-hairline);
+}
+.sk-name {
+  height: 14px; /* structural: ghost of the college-name line */
+  width: 26%;   /* structural: name ghost length */
+  flex: 0 0 auto;
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sharp);
+}
+.sk-bars {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--grid-gutter);
+}
+.sk-bar {
+  flex: 1 1 0;
+  height: 8px; /* matches the real bar height below (brief §6.2) */
+  background: var(--color-bar-track);
+  border-radius: var(--radius-sharp);
+}
+
+/* Error: rust hairline band, tint-rust ground, worded envelope message ----- */
+.majors-error {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-tint-rust);
+  border: var(--border-width-hair) solid var(--color-alert);
+  border-top: var(--border-width-key) solid var(--color-alert);
+  border-radius: var(--radius-sm);
+}
+.majors-error p {
+  margin: 0;
+}
+.majors-error-code {
+  font-size: var(--text-data-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-alert);
+}
+.majors-error-message {
+  font-size: var(--text-body);
+  color: var(--color-alert);
+}
+
+/* Empty: blank ruled shelf + guidance + the widen lever -------------------- */
+.majors-empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-top: var(--space-6);
+}
+.empty-shelf {
+  width: 100%;
+  margin-bottom: var(--space-2);
+}
+.ghost-row {
+  height: 40px; /* structural: blank shelf ruling */
+  margin-bottom: var(--space-2);
+  background: var(--color-paper-sunk);
+  border-bottom: var(--border-hairline);
+}
+.ghost-row:nth-child(2) {
+  width: 84%; /* structural: shelf taper */
+}
+.ghost-row:nth-child(3) {
+  width: 68%;
+}
+.empty-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  color: var(--color-ink);
+}
+.empty-note {
+  margin: 0;
+  max-width: var(--measure-body);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+/* Major blocks: staggered sequential reveal (brief §7 — rows appear because
+   they were parsed in sequence; reduced-motion token override makes it free). */
+.major-block {
+  margin-top: var(--space-6);
+  animation: majors-in var(--duration-base) var(--ease-standard) both;
+  animation-delay: calc(var(--motion-stagger) * var(--i, 0));
+}
+@keyframes majors-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.major-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+.major-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+.major-cip {
+  font-size: var(--text-data-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+/* College rows: the whole row is one ledger control (brief §6.2 — click
+   selects a college → plan). Mobile-first: name over three stacked bar
+   columns; the tablet/desktop queries re-compose, never collapse. */
+.college-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.college-item {
+  border-bottom: var(--border-hairline);
+}
+.college-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  background: transparent;
+  border: none;
+  border-left: var(--border-width-key) solid transparent; /* focus/hover edge rule slot */
+  border-radius: var(--radius-sharp);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+.college-row:hover {
+  background: var(--color-paper-sunk);
+  border-left-color: var(--color-rule-strong);
+}
+.college-row:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  background: var(--color-paper-raised);
+  border-left-color: var(--color-accent); /* the 2px accent left-edge rule */
+}
+.college-id {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.college-name {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-ink);
+}
+.college-meta {
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+.fit-stamp {
+  justify-self: start;
+  margin-top: var(--space-1);
+}
+
+/* Data bars: 8px flat tracks on --color-bar-track, sharp radii; fills in the
+   token data-viz family. Bars animate width on data arrival only (brief §7)
+   via a scaleX grow — reduced-motion token override makes it instant. */
+.bar-cell {
+  display: grid;
+  gap: var(--space-1);
+  align-content: center;
+  min-width: 0;
+}
+.bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.bar-value {
+  font-size: var(--text-data);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink);
+}
+.bar-track {
+  position: relative;
+  height: 8px; /* brief §6.2: bars are 8px tall, flat, radius-sharp */
+  background: var(--color-bar-track);
+  border-radius: var(--radius-sharp);
+}
+.bar-fill {
+  display: block;
+  height: 100%;
+  transform-origin: left center;
+  animation: majors-bar-grow var(--duration-slow) var(--ease-emphasis) both;
+}
+.bar-cost {
+  background: var(--color-bar-cost);
+}
+.bar-earnings {
+  background: var(--color-bar-earnings);
+}
+.bar-grad {
+  background: var(--color-bar-grad);
+}
+@keyframes majors-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* The signature mark: dashed 1px ink budget-threshold line drawn ACROSS the
+   cost bar at the budget position, overhanging the track a token step so it
+   reads as a drawn rule, not a fill edge. Position is data-derived (inline
+   left %); the dash pattern and color are tokens. */
+.budget-line {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  bottom: calc(-1 * var(--space-1));
+  border-left: var(--border-width-hair) dashed var(--color-budget-line);
+}
+
+/* Tablet 640–1023px: name spans the band, three bar columns beneath
+   (brief §9 — rules persist, columns drop below the band). */
+@media (min-width: 640px) {
+  .college-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gutter);
+  }
+  .college-id {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Desktop ≥ 1024px: the fixed 4/3/3/2 column logic (brief §5/§6.2 —
+   name / cost / earnings / grad). */
+@media (min-width: 1024px) {
+  .college-row {
+    grid-template-columns: 4fr 3fr 3fr 2fr;
+  }
+}
