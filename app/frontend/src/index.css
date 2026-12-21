@@ -1,6 +1,9 @@
-/* Base wiring for the Quiet Ledger identity. Tokens live in
-   ./identity/tokens.css (imported here AND by main.tsx; Vite dedupes).
-   Phase 7 owns all component CSS — keep this file to base document styles. */
+/* ==========================================================================
+   GradPath — Quiet Ledger base wiring (shell-level only, t02).
+   Tokens live in ./identity/tokens.css (imported below AND by main.tsx;
+   Vite dedupes). Component CSS lands in t12–t16; everything here consumes
+   tokens only — no hex, no design values outside tokens.css (brief §4/§13).
+   ========================================================================== */
 @import "./identity/tokens.css";
 
 * {
@@ -25,4 +28,267 @@ body {
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
+}
+
+/* --- Ledger base utilities (identity laws as reusable base classes) -------- */
+
+/* All-numbers-mono law: anything carrying a number gets .num — monospace +
+   tabular figures so cost columns scan vertically (brief §3). */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small-caps ledger label — the "stamp voice" (12px, +0.08em tracking). */
+.label {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+/* Letterpress-style stamp: outline on a tinted ground (brief §2). Variants
+   pair each signal color with its AA-verified tint (brief §4 math). */
+.stamp {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper-raised);
+  color: var(--color-ink);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.stamp-pine {
+  background: var(--color-tint-pine);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.stamp-ochre {
+  background: var(--color-tint-ochre);
+  border-color: var(--color-attention);
+  color: var(--color-attention);
+}
+.stamp-rust {
+  background: var(--color-tint-rust);
+  border-color: var(--color-alert);
+  color: var(--color-alert);
+}
+
+/* Editorial section marker: mono number + small-caps label ("01 — INTAKE"). */
+.marker {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.marker .num {
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
+
+/* Shared content constraint: the 12-col composition lives in a 1200px sheet. */
+.band-inner {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+}
+
+/* --- Skip-to-content: off-canvas until focused (keyboard entry point) ------ */
+.skip-to-content {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-4);
+  z-index: calc(var(--z-masthead) + 1);
+  transform: translateY(-200%);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transition: transform var(--motion-fast);
+}
+.skip-to-content:focus {
+  transform: translateY(0);
+  outline: var(--focus-ring-contrast);
+  outline-offset: var(--focus-offset);
+}
+
+/* --- Masthead: the ledger's letterhead (brief §5) --------------------------- */
+.masthead {
+  background: var(--color-paper-raised);
+  border-bottom: var(--border-width-hair) solid var(--color-rule-strong);
+  padding-block: var(--space-5);
+  padding-inline: var(--grid-margin);
+}
+.masthead-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.wordmark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+.descriptor {
+  margin-top: var(--space-1);
+}
+.masthead-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.stamp-meta {
+  font-size: var(--text-data-sm);
+  color: var(--color-ink-soft);
+}
+
+/* --- View nav: ledger tabs (mono number + small-caps label) ---------------- */
+.viewnav {
+  background: var(--color-paper);
+  border-bottom: var(--border-hairline);
+  padding-inline: var(--grid-margin);
+}
+.viewnav ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.viewnav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px; /* touch-target floor (brief §10.7) */
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width-key) solid transparent;
+  color: var(--color-ink-soft);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+.viewnav a .num {
+  color: var(--color-ink-faint);
+  font-weight: var(--weight-regular);
+}
+.viewnav a:hover {
+  color: var(--color-ink);
+  background: var(--color-paper-sunk);
+}
+.viewnav a[aria-current="page"] {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+  background: var(--color-paper-raised);
+}
+.viewnav a[aria-current="page"] .num {
+  color: var(--color-accent);
+}
+
+/* --- View bands: ruled horizontal bands are the composition unit ----------- */
+.view-band {
+  padding-block: var(--space-7);
+  padding-inline: var(--grid-margin);
+  border-bottom: var(--border-hairline);
+}
+/* Meaningful motion: an 8px rise + fade explains the view change; the
+   reduced-motion token override in tokens.css makes this instant for free. */
+.view-band .band-inner {
+  animation: view-rise var(--motion-base) var(--ease-standard) both;
+}
+@keyframes view-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.view-title {
+  margin: 0 0 var(--space-4);
+  max-width: var(--measure-body);
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+.view-prose p {
+  max-width: var(--measure-body);
+  margin: 0 0 var(--space-4);
+}
+.view-prose .lead {
+  font-size: var(--text-body-lg);
+}
+.view-prose p:last-child {
+  margin-bottom: 0;
+}
+.build-note {
+  margin-top: var(--space-6);
+  color: var(--color-ink-faint);
+}
+
+/* --- Footer: the ledger's colophon ----------------------------------------- */
+/* (No border-top: the view band's hairline already rules this seam.) */
+.ledger-footer {
+  padding-block: var(--space-5);
+  padding-inline: var(--grid-margin);
+}
+.footer-note {
+  margin: var(--space-2) 0 0;
+  max-width: var(--measure-body);
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+}
+
+/* --- Responsive composition (brief §9). Literals per the tokens.css
+       breakpoints comment — media queries cannot read CSS vars. -------------- */
+
+/* Tablet 640–1023px: masthead breathes; nav tabs get room. */
+@media (min-width: 640px) {
+  .masthead {
+    padding-block: var(--space-6);
+  }
+  .viewnav a {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+/* Desktop ≥ 1024px: full grid; stamp sits right, as the letterhead rule. */
+@media (min-width: 1024px) {
+  .view-band {
+    padding-block: var(--space-8);
+  }
+  .masthead-status {
+    align-items: flex-end;
+    text-align: right;
+  }
 }
