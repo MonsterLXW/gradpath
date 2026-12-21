@@ -1,0 +1,23 @@
+{
+  "note": "Curated GradPath demo fixture (task t05): a realistic CACHED GradBuddy Plan API response (uat.gradbuddy.io/developers shape: student costs/grants/loan options in -> plan + co-branded link out), stored by seed.py in scorecard_extracts under cache_key 'gradbuddy:sample_plan'. This is the offline fallback for demo risk #1 (idea.md section 6): when the live GradBuddy API is gated or unreachable, t06's gradbuddy.py loads this sample (or the cached extract row) and re-renders it for the chosen college with source 'gradbuddy_cached'. Figures are curated, internally consistent with the deterministic planner math (services/planner.py, architecture.md section 4.5) for the demo pair University of Florida (id 446653) + Marine Biology and Marine Science (CIP4108) at a $10,000/year budget: gross 4-yr = 28676*4 = 114704; grant aid = (28676-13290)*4 = 61544; net 4-yr = 13290*4 = 53160; loans vs budget = 53160 - 40000 = 13160; payback = 53160/58900 = 0.9. Live GradBuddy integration and co-branded link activation is t06's job.",
+  "plan": {
+    "student": {
+      "name": "Demo Student",
+      "intended_major": "Marine Biology and Marine Science",
+      "cip_code": "CIP4108",
+      "college_id": 446653,
+      "college_name": "University of Florida",
+      "budget_per_year": 10000
+    },
+    "line_items": [
+      {"label": "Tuition & fees (4 yr)", "amount": 114704, "kind": "cost"},
+      {"label": "Average grant aid (4 yr)", "amount": -61544, "kind": "grant"},
+      {"label": "Loans needed vs budget", "amount": 13160, "kind": "loan"}
+    ],
+    "four_year_total_cost": 53160,
+    "projected_earnings_6yr": 58900,
+    "debt_load": 13160,
+    "payback_ratio": 0.9
+  },
+  "co_branded_link": "https://www.gradbuddy.io/gradpath/demo/plan/sample-marine-biology-uf"
+}
