@@ -16,6 +16,14 @@ The planner's public API is re-exported for callers::
     from services import build_plan, persist_plan
 """
 
+from services.compare import compare_plans, compute_comparison
+from services.explain import explain
 from services.planner import build_plan, persist_plan
 
-__all__ = ["build_plan", "persist_plan"]
+__all__ = [
+    "build_plan",
+    "persist_plan",
+    "compute_comparison",
+    "compare_plans",
+    "explain",
+]
