@@ -1,0 +1,301 @@
+/* ==========================================================================
+   GradPath — ShareView (t14): the read-only partner view (Journey B).
+   Component CSS only; every color/radius/spacing/motion value is a tokens.css
+   custom property — no hex, no design literals outside the token file
+   (design brief §4/§13). Reuses the shell base utilities from index.css
+   (.view-band, .band-inner, .marker, .view-title, .label, .stamp*, .num) and
+   the sheet styles PlanCard.css brings in via the PlanSheet import.
+   Self-contained button/skeleton/sweep recipes (t12/t13 precedent).
+   Structural dimensions are commented where they depart from the spacing
+   scale.
+   ========================================================================== */
+
+/* The band centers the sheet at document measure (brief §6.4: single column,
+   max ~72ch — the tokens' --measure-document cap) with generous paper
+   margins around it. */
+.share-band-inner {
+  max-width: var(--measure-document);
+}
+
+/* Read-only strip: small-caps "SHARED PLAN · READ-ONLY" + the ochre co-brand
+   stamp + the mono link token, ruled top and bottom (brief §6.4). */
+.share-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding-block: var(--space-3);
+  border-top: var(--border-rule);
+  border-bottom: var(--border-hairline);
+}
+.share-strip-label {
+  /* the Journey B chrome: what this document is, in the ledger voice */
+  color: var(--color-ink);
+}
+.share-strip-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.share-slug {
+  font-size: var(--text-data-sm);
+  color: var(--color-ink-soft);
+}
+
+/* Loading: ledger-voice sheet skeleton — ruled ghost bands mirror the sheet
+   anatomy (masthead, line rows, total, verdict, narrative) + the
+   indeterminate ruled-line sweep (brief §6.3/§7). */
+.share-loading {
+  display: grid;
+  gap: var(--space-3);
+}
+.share-loading-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.share-loading-text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.share-sweep {
+  height: 2px; /* structural: the sweep track is a hairline-adjacent rule */
+  background: var(--color-bar-track);
+  overflow: hidden;
+  border-radius: var(--radius-sharp);
+}
+.share-sweep-line {
+  width: 25%;
+  height: 2px;
+  background: var(--color-accent);
+  animation: share-sweep calc(var(--duration-slow) * 3) var(--ease-standard) infinite;
+}
+@keyframes share-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(500%);
+  }
+}
+/* Reduced motion: the sweep becomes a static full-width accent rule —
+   state still reads, nothing travels (tokens.css override covers the rest). */
+@media (prefers-reduced-motion: reduce) {
+  .share-sweep-line {
+    animation: none;
+    width: 100%;
+  }
+}
+/* Skeleton: the sheet's shape pre-data — paper-sunk ghosts on the sheet
+   ground, sharp radii (the document is square). */
+.share-skeleton {
+  margin-top: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-paper-raised);
+  border: var(--border-width-hair) solid var(--color-rule);
+  border-radius: var(--radius-sharp);
+}
+.sk-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  border-bottom: var(--border-rule);
+}
+.sk-college {
+  height: 26px; /* structural: ghost of the display-voice college name */
+  width: 46%;   /* structural: college ghost length */
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sharp);
+}
+.sk-stamps {
+  display: flex;
+  gap: var(--space-2);
+}
+.sk-stamp {
+  height: 22px; /* structural: ghost of the stamp chips */
+  width: 96px;  /* structural: stamp ghost length */
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sm);
+}
+.sk-rows {
+  padding-block: var(--space-4);
+  border-bottom: var(--border-hairline);
+}
+.sk-row {
+  height: 16px; /* structural: ghost of a line-item row */
+  margin-bottom: var(--space-3);
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sharp);
+}
+.sk-row:nth-child(2) {
+  width: 82%; /* structural: row taper — the ledger's ruled variety */
+}
+.sk-row:nth-child(3) {
+  width: 64%;
+  margin-bottom: 0;
+}
+.sk-total {
+  height: 34px; /* structural: ghost of the data-xl grand total */
+  width: 58%;
+  margin-block: var(--space-5);
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sharp);
+}
+.sk-verdict {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+  border-bottom: var(--border-hairline);
+}
+.sk-stat {
+  height: 52px; /* structural: ghost of a verdict stat block */
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sharp);
+}
+.sk-narrative {
+  height: 64px; /* structural: ghost of the italic narrative block */
+  width: 88%;
+  margin-top: var(--space-5);
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-sharp);
+}
+@media (min-width: 640px) {
+  .sk-verdict {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Shared rust-band recipe (t12/t13 error anatomy) for both failure states:
+   tint-rust ground, rust hairline, key-width rust top rule. */
+.share-notfound,
+.share-error {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-5);
+  background: var(--color-tint-rust);
+  border: var(--border-width-hair) solid var(--color-alert);
+  border-top: var(--border-width-key) solid var(--color-alert);
+  border-radius: var(--radius-sm);
+}
+.share-notfound p,
+.share-error p {
+  margin: 0;
+}
+.share-notfound-code,
+.share-error-code {
+  font-size: var(--text-data-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-alert);
+}
+/* The designed ledger 404: small-caps code + Newsreader title + note */
+.share-notfound-title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+.share-notfound-note,
+.share-error-message {
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+  max-width: var(--measure-body);
+}
+.share-error-message {
+  font-size: var(--text-body);
+  color: var(--color-alert);
+}
+
+/* Actions: accent-outline (the 404's one action, brief §6.4) and the ink
+   outline pair (retry / adjust). Focus rings token-driven, never removed. */
+.share-btn-accent {
+  min-height: 44px; /* touch-target floor (brief §10.7) */
+  padding: var(--space-2) var(--space-5);
+  background: transparent;
+  border: var(--border-width-key) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.share-btn-accent:hover {
+  background: var(--color-tint-pine);
+}
+.share-btn-accent:active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.share-btn-accent:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.share-btn-outline {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.share-btn-outline:hover {
+  background: var(--color-paper-sunk);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.share-btn-outline:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* ADJUST affordance (brief §6.4 Journey B): read-only until acted — the
+   button opens the form path; the note says so in words. */
+.share-adjust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: var(--border-rule);
+}
+.share-adjust-note {
+  margin: 0;
+  flex: 1 1 240px;
+  max-width: 46ch;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}

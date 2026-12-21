@@ -1,0 +1,553 @@
+/* ==========================================================================
+   GradPath — PlanCard (t14): the financed plan as a printed sheet.
+   Component CSS only; every color/radius/spacing/motion value is a tokens.css
+   custom property — no hex, no design literals outside the token file
+   (design brief §4/§13). Reuses the shell base utilities from index.css
+   (.view-band, .band-inner, .marker, .view-title, .label, .stamp*, .num).
+   Self-contained button/input recipes (t12/t13 precedent — the sheet view
+   renders without IntakeView.css loaded). Structural dimensions are
+   commented where they depart from the spacing scale.
+   ========================================================================== */
+
+/* Lead line under the view title ------------------------------------------- */
+.plan-lead {
+  margin: 0 0 var(--space-6);
+  max-width: var(--measure-body);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
+}
+
+/* The sheet: paper-raised, 1px rule border, radius-sharp, --shadow-sheet —
+   the ONLY elevation in the app (paper-on-desk, brief §6.3). Entrance is
+   the slow sheet motion (brief §7); reduced-motion token override makes it
+   instant for free. */
+.plan-sheet {
+  background: var(--color-paper-raised);
+  border: var(--border-width-hair) solid var(--color-rule);
+  border-radius: var(--radius-sharp);
+  box-shadow: var(--shadow-sheet);
+  padding: var(--space-5);
+  animation: plan-sheet-in var(--duration-slow) var(--ease-emphasis) both;
+}
+@keyframes plan-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Masthead: the letterhead rule — college (display voice), major + mono CIP,
+   honesty stamps at right. */
+.plan-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  border-bottom: var(--border-rule);
+}
+.plan-masthead-id {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.plan-college {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+.plan-major {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+.plan-major-ghost {
+  color: var(--color-ink-faint);
+}
+.plan-cip {
+  font-size: var(--text-data-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+.plan-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-content: flex-start;
+}
+
+/* Sheet sections: ruled bands with a small-caps head ------------------------ */
+.plan-section {
+  padding-block: var(--space-5);
+  border-bottom: var(--border-hairline);
+}
+.plan-section:last-of-type {
+  border-bottom: none;
+}
+.plan-section > .label,
+.plan-section-head > .label {
+  margin-bottom: var(--space-3);
+}
+.plan-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Line items: ruled ledger rows — label left (Public Sans), mono amount
+   right (tabular). Grant aid reads in accent with its minus sign; loans in
+   ochre; costs in ink (brief §6.3). Rows reveal in sequence — entries
+   appear because the ledger wrote them in order (§7). */
+.plan-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.plan-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-hairline);
+  animation: plan-row-in var(--motion-base) var(--ease-standard) both;
+  animation-delay: calc(var(--motion-stagger) * var(--i, 0));
+}
+.plan-row:last-child {
+  border-bottom: none;
+}
+@keyframes plan-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.plan-row-label {
+  font-size: var(--text-body);
+  color: var(--color-ink);
+}
+.plan-amount {
+  margin-left: auto;
+  font-size: var(--text-data-lg);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink);
+  text-align: right;
+}
+.plan-amount-grant {
+  color: var(--color-accent); /* grant aid: the relief line, signed */
+}
+.plan-amount-loan {
+  color: var(--color-attention); /* loans vs budget: the warm signal */
+}
+
+/* Worded absence line (degraded plans) — ghost voice, never "null" */
+.plan-ghost-line {
+  margin: 0;
+  font-size: var(--text-small);
+  font-style: italic;
+  color: var(--color-ink-faint);
+}
+
+/* Totals: the accounting double rule over four_year_total_cost (brief §2) —
+   single hairline above (the section's border-top is the sheet ruling; the
+   total row sits under it), double rule beneath the grand total. */
+.plan-totals {
+  /* the emphasized single rule ABOVE the totals block; the double rule
+     closes the grand total below (no band rule — the double rule is the
+     section's closing mark, brief §2) */
+  border-top: var(--border-width-hair) solid var(--color-rule-strong);
+  border-bottom: none;
+}
+.plan-total-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2) var(--space-4);
+  border-bottom: var(--border-width-hair) solid var(--color-rule-strong);
+  position: relative;
+}
+/* The second rule of the double rule: token hairline + token gap, no
+   literals (composed from --border-width-hair + --space-1, t12 precedent). */
+.plan-total-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * (var(--border-width-hair) + var(--space-1)));
+  height: var(--border-width-hair);
+  background: var(--color-rule-strong);
+}
+.plan-total-label {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-soft);
+}
+.plan-total-figure {
+  margin-left: auto;
+  font-size: var(--text-data-xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  text-align: right;
+}
+
+/* Verdict row: debt load + earnings + payback as mono stats with small-caps
+   labels (brief §6.3) — the earnings verification, scannable vertically.
+   Mobile: stacked; ≥640px: three columns (re-composed, not collapsed). */
+.plan-verdict {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin: 0;
+}
+.verdict-stat {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-paper);
+  border-left: var(--border-width-key) solid var(--color-rule-strong);
+  animation: plan-row-in var(--motion-base) var(--ease-standard) both;
+  animation-delay: calc(var(--motion-stagger) * var(--i, 0));
+}
+.verdict-figure {
+  margin: 0;
+  font-size: var(--text-data-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+.verdict-note {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+/* Narrative: the app's only Newsreader-italic prose, capped at the
+   narrative measure (brief §3/§6.3) — the human voice layer. */
+.plan-narrative {
+  /* the section head carries the honesty stamp at right */
+}
+.narrative-body {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure-narrative);
+}
+.narrative-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+.narrative-why {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body);
+  color: var(--color-ink-soft);
+}
+.risk-group {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.risk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.risk-item {
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-hairline);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-body);
+  line-height: var(--leading-snug);
+  color: var(--color-ink-soft);
+}
+.risk-item:last-child {
+  border-bottom: none;
+}
+
+/* Share row: the co-branded link as a ruled stamp row — ochre SHARE stamp +
+   mono link token (real anchor) + Copy (accent outline), worded status
+   (brief §6.3; never icon-only). */
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.share-stamp {
+  flex: 0 0 auto;
+}
+.share-link {
+  flex: 1 1 220px;
+  min-width: 0;
+  font-size: var(--text-data-sm);
+  color: var(--color-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color var(--motion-fast);
+}
+.share-link:hover {
+  color: var(--color-accent-hover);
+  text-decoration-thickness: 2px;
+}
+.share-link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.copy-btn {
+  flex: 0 0 auto;
+}
+.share-status {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+/* Colophon: provenance badges + creation token in the ledger's fine print --- */
+.plan-colophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: var(--border-rule);
+}
+.colophon-provenance {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.provenance-flags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.colophon-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-content: flex-start;
+}
+.colophon-token {
+  font-size: var(--text-data-sm);
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+.colophon-token .num {
+  color: var(--color-ink);
+}
+
+/* Action row (PlanCard only — ShareView reuses the sheet read-only):
+   shelf label + Save (solid accent) and Compare (outline). Mobile: stacked
+   with ≥44px targets; ≥640px: one ruled row (brief §9). */
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+.plan-save-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  flex: 1 1 320px;
+}
+.plan-field {
+  display: grid;
+  gap: var(--space-2);
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.plan-text-input {
+  width: 100%;
+  min-height: 44px; /* touch-target floor (brief §10.7) */
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-paper-raised);
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+}
+.plan-text-input::placeholder {
+  color: var(--color-ink-faint);
+  opacity: 1;
+}
+.plan-text-input:disabled {
+  color: var(--color-ink-faint);
+  background-color: var(--color-paper);
+}
+.plan-counter {
+  margin: 0;
+  font-size: var(--text-data-sm);
+  color: var(--color-ink-faint);
+  text-align: right;
+}
+
+/* Buttons: the ledger recipes (t12 pair, self-contained) — primary = solid
+   accent, outline = ink border warming to accent on hover. Focus rings are
+   token-driven; on the accent fill the ring is ink (brief §8). */
+.plan-btn-primary {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-on-accent);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+.plan-btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+.plan-btn-primary:active:not(:disabled) {
+  background: var(--color-accent-press);
+}
+.plan-btn-primary:focus-visible {
+  outline: var(--focus-ring-contrast);
+  outline-offset: var(--focus-offset);
+}
+.plan-btn-primary:disabled {
+  background: var(--color-bar-track);
+  color: var(--color-ink-faint);
+  cursor: not-allowed;
+}
+.plan-btn-outline {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.plan-btn-outline:hover:not(:disabled) {
+  background: var(--color-paper-sunk);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.plan-btn-outline:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.plan-btn-outline:disabled {
+  color: var(--color-ink-faint);
+  border-color: var(--color-rule-strong);
+  cursor: not-allowed;
+}
+
+/* Save feedback: in-flight status stamp row, worded confirmation, or the
+   rust error band (t12/t13 error recipe — envelope message + Retry). */
+.plan-save-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+}
+.plan-status-text {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+.plan-save-confirmed .plan-status-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-body);
+  color: var(--color-ink);
+}
+.plan-save-error {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  background: var(--color-tint-rust);
+  border: var(--border-width-hair) solid var(--color-alert);
+  border-top: var(--border-width-key) solid var(--color-alert);
+  border-radius: var(--radius-sm);
+}
+.plan-save-error p {
+  margin: 0;
+}
+.plan-error-code {
+  font-size: var(--text-data-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-alert);
+}
+.plan-error-message {
+  font-size: var(--text-body);
+  color: var(--color-alert);
+}
+
+/* Tablet ≥640px: the verdict stands as three columns — the decision
+   figures scan across, ledger discipline unbroken (brief §9). */
+@media (min-width: 640px) {
+  .plan-sheet {
+    padding: var(--space-6);
+  }
+  .plan-verdict {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Desktop ≥1024px: the sheet keeps its document measure inside the band;
+   the masthead stamps settle at the letterhead rule's right edge. */
+@media (min-width: 1024px) {
+  .plan-sheet {
+    padding: var(--space-7) var(--space-6);
+  }
+}
