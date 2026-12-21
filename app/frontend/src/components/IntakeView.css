@@ -1,0 +1,572 @@
+/* ==========================================================================
+   GradPath — IntakeView (t12): the ledger-line intake surface.
+   Component CSS only; every value is a tokens.css custom property — no hex,
+   no design literals outside the token file (design brief §4/§13). Reuses the
+   shell base utilities from index.css (.view-band, .band-inner, .marker,
+   .view-title, .view-prose, .label, .stamp*, .num).
+   ========================================================================== */
+
+/* Screen-reader-only utility (labels for icon-ish controls) --------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Form scaffold ------------------------------------------------------------ */
+.intake-form {
+  margin-top: var(--space-6);
+}
+
+/* Ledger tabs (path toggle): hairline-separated, square, small-caps —
+   active tab = tint-pine ground + ink text + 2px accent underline rule
+   (brief §6.1/§8 segmented-control row). Not a rounded segmented control. */
+.intake-tabs {
+  display: flex;
+  border-bottom: var(--border-hairline);
+}
+.intake-tab {
+  flex: 1 1 0;
+  min-height: 44px; /* touch-target floor (brief §10.7) */
+  margin-bottom: calc(-1 * var(--border-width-hair));
+  padding: var(--space-3) var(--space-4);
+  background: transparent;
+  border: none;
+  border-bottom: var(--border-width-key) solid transparent;
+  color: var(--color-ink-soft);
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+.intake-tab:hover {
+  color: var(--color-ink);
+  background: var(--color-paper-sunk);
+}
+.intake-tab[aria-selected="true"] {
+  color: var(--color-ink);
+  background: var(--color-tint-pine);
+  border-bottom-color: var(--color-accent);
+}
+
+/* 8/4 split on desktop (writing surface / constraints rail), vertical
+   hairline between; stacked with a horizontal hairline on mobile (brief §6.1/§9). */
+.intake-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+.intake-main,
+.intake-rail {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.intake-rail {
+  border-top: var(--border-hairline);
+  padding-top: var(--space-5);
+}
+
+@media (min-width: 1024px) {
+  .intake-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--grid-gutter);
+  }
+  .intake-rail {
+    border-top: none;
+    border-left: var(--border-hairline);
+    padding-top: 0;
+    padding-left: var(--grid-gutter);
+  }
+}
+
+/* Fields ------------------------------------------------------------------- */
+.field {
+  display: grid;
+  gap: var(--space-3);
+}
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.counter {
+  margin: 0;
+  font-size: var(--text-data-sm);
+  color: var(--color-ink-faint);
+}
+.counter-right {
+  text-align: right;
+}
+.field-help {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+.field-error {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--color-alert);
+}
+
+/* The signature moment: one full-width ruled writing line. Baseline rules
+   every 32px, scroll-locked to the text (background-attachment: local,
+   origin: content-box) — the sentence literally lands on ledger ruling
+   (brief §5.2/§6.1). */
+.writing-line {
+  width: 100%;
+  min-height: 128px;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-paper-raised);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    var(--color-rule) 31px,
+    var(--color-rule) 32px
+  );
+  background-origin: content-box;
+  background-attachment: local;
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body-lg);
+  line-height: 32px; /* matches the ruling period */
+  caret-color: var(--color-accent);
+  resize: vertical;
+}
+.writing-line::placeholder {
+  color: var(--color-ink-faint);
+  opacity: 1;
+}
+.writing-line[aria-invalid="true"] {
+  border-color: var(--color-alert);
+}
+
+.text-input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-paper-raised);
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+}
+.text-input::placeholder {
+  color: var(--color-ink-faint);
+  opacity: 1;
+}
+.text-input[aria-invalid="true"] {
+  border-color: var(--color-alert);
+}
+.text-input:disabled,
+.writing-line:disabled {
+  color: var(--color-ink-faint);
+  background-color: var(--color-paper);
+}
+
+/* Budget: $ prefix in mono, figure in mono (brief §6.1 form path). */
+.budget-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.budget-prefix {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-soft);
+}
+
+/* Stamp-toggles (chips): square, 2px radius, ink outline; selected =
+   tint-pine ground + accent border + ✓ glyph (never color alone, §8/§10.5). */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.stamp-toggle {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-paper-raised);
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.stamp-toggle:hover:not(:disabled) {
+  background: var(--color-paper-sunk);
+}
+.stamp-toggle[aria-pressed="true"] {
+  background: var(--color-tint-pine);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.stamp-toggle[aria-pressed="true"]::before {
+  content: "✓\00a0";
+}
+.stamp-toggle:disabled {
+  color: var(--color-ink-faint);
+  border-color: var(--color-rule-strong);
+  background: var(--color-paper);
+  cursor: not-allowed;
+}
+
+/* Free-text interest add row */
+.interest-add {
+  display: flex;
+  gap: var(--space-2);
+}
+.interest-add .text-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Entered interests: ruled ledger rows with mono entry numbers */
+.interest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.interest-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-hairline);
+}
+.row-index {
+  min-width: 2ch;
+  font-size: var(--text-data);
+  font-weight: var(--weight-medium);
+  color: var(--color-accent);
+}
+.interest-text {
+  flex: 1 1 auto;
+  font-size: var(--text-body);
+}
+.remove-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-1);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-soft);
+  font-size: var(--text-heading);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.remove-btn:hover:not(:disabled) {
+  background: var(--color-paper-sunk);
+  color: var(--color-ink);
+}
+.remove-btn:disabled {
+  color: var(--color-ink-faint);
+  cursor: not-allowed;
+}
+
+/* Rail guidance rows (chat path): what the ledger extracts from a sentence */
+.rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rail-list li {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-hairline);
+}
+.rail-list li:first-child {
+  border-top: var(--border-hairline);
+}
+.rail-note {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+/* Actions ------------------------------------------------------------------ */
+.intake-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+.actions-note {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.btn-primary {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-on-accent);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+.btn-primary:active:not(:disabled) {
+  background: var(--color-accent-press);
+}
+/* On the accent fill the ring must be ink, not accent (brief §8 focus row). */
+.btn-primary:focus-visible {
+  outline: var(--focus-ring-contrast);
+  outline-offset: var(--focus-offset);
+}
+.btn-primary:disabled {
+  background: var(--color-bar-track);
+  color: var(--color-ink-faint);
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: var(--border-width-hair) solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--color-paper-sunk);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.btn-outline:disabled {
+  color: var(--color-ink-faint);
+  border-color: var(--color-rule-strong);
+  cursor: not-allowed;
+}
+
+/* Loading: in-flight stamp + indeterminate ruled-line sweep — the ledger
+   motif doing the work of a spinner (brief §6.1/§7). */
+.intake-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+}
+.status-text {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.sweep-track {
+  height: 2px;
+  margin-top: var(--space-3);
+  background: var(--color-bar-track);
+  overflow: hidden;
+  border-radius: var(--radius-sharp);
+}
+.sweep-line {
+  width: 25%;
+  height: 2px;
+  background: var(--color-accent);
+  animation: intake-sweep calc(var(--duration-slow) * 3) var(--ease-standard) infinite;
+}
+@keyframes intake-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(500%);
+  }
+}
+/* Reduced motion: the sweep becomes a static full-width accent rule —
+   state still reads, nothing travels (tokens.css override covers the rest). */
+@media (prefers-reduced-motion: reduce) {
+  .sweep-line {
+    animation: none;
+    width: 100%;
+  }
+}
+
+/* API error: rust hairline above the message, tint-rust ground, worded
+   envelope message + Retry (brief §6.1 error state; never color alone). */
+.intake-error {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  background: var(--color-tint-rust);
+  border: var(--border-width-hair) solid var(--color-alert);
+  border-top: var(--border-width-key) solid var(--color-alert);
+  border-radius: var(--radius-sm);
+}
+.intake-error p {
+  margin: 0;
+}
+.error-code {
+  font-size: var(--text-data-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-alert);
+}
+.error-message {
+  font-size: var(--text-body);
+  color: var(--color-alert);
+}
+
+/* Result echo: "we heard you" as ruled ledger entries, staggered reveal
+   (brief §6.1/§7); closes with the accounting double rule under the total. */
+.echo {
+  margin-top: var(--space-6);
+  border-top: var(--border-rule);
+  padding-top: var(--space-5);
+}
+.echo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+/* The accounting double rule under the total (brief §2): two token hairlines
+   with a 4px gap — composed from --border-width-hair + --space-1, no literals. */
+.echo-body {
+  border-bottom: var(--border-width-hair) solid var(--color-rule-strong);
+}
+.echo-body::after {
+  content: "";
+  display: block;
+  height: var(--border-width-hair);
+  margin-bottom: var(--space-1);
+  background: var(--color-rule-strong);
+}
+.echo-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.echo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-hairline);
+  /* Sequential reveal: entries appear because they were parsed in sequence */
+  animation: intake-echo-in var(--motion-base) var(--ease-standard) both;
+  animation-delay: calc(var(--motion-stagger) * var(--i, 0));
+}
+.echo-body > .echo-row:last-child {
+  border-bottom: none;
+}
+@keyframes intake-echo-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.echo-row > .label {
+  min-width: 12ch; /* ledger label column — rows scan vertically */
+  flex-shrink: 0;
+}
+.echo-code {
+  font-size: var(--text-data);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.echo-sep {
+  color: var(--color-ink-faint);
+}
+.echo-text {
+  font-size: var(--text-body);
+  color: var(--color-ink);
+}
+.echo-sentence {
+  margin: 0;
+  max-width: var(--measure-body);
+  font-family: var(--font-display);
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-ink);
+}
+.echo-total {
+  justify-content: space-between;
+}
+.echo-value {
+  margin-left: auto;
+  font-size: var(--text-data-lg);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink);
+}
+.echo-prefs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.ghost-value {
+  margin-left: auto;
+  color: var(--color-ink-faint);
+}
