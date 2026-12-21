@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GradPath — Pitch Deck · College+ Division · Cosmo Hacks 2026</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F4EC'/%3E%3Crect x='4' y='4' width='24' height='4' fill='%230F5D4B'/%3E%3Cg stroke='%231D2B25' stroke-width='1.4'%3E%3Cline x1='5' y1='13' x2='27' y2='13'/%3E%3Cline x1='5' y1='18' x2='27' y2='18'/%3E%3Cline x1='5' y1='23' x2='27' y2='23'/%3E%3C/g%3E%3Cg stroke='%231D2B25' stroke-width='1'%3E%3Cline x1='5' y1='27' x2='27' y2='27'/%3E%3Cline x1='5' y1='29' x2='27' y2='29'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   GradPath pitch deck — "Quiet Ledger" identity
+   Source: plan/design-brief.md. Warm paper, hairline rules,
+   small-caps labels, every number in mono, letterpress stamps,
+   accounting double rule, budget-threshold dashed line.
+   Self-contained: no external CSS/JS/fonts/images.
+   Fonts fall back to system stacks when offline.
+   ============================================================ */
+:root{
+  /* palette — design-brief §4 (single source for the deck) */
+  --paper:#F7F4EC; --paper-raised:#FDFBF5; --paper-sunk:#EFEBE0;
+  --ink:#1D2B25; --ink-soft:#55625B; --ink-faint:#5E6963;
+  --accent:#0F5D4B; --accent-hover:#0B4A3B; --accent-press:#093E31;
+  --attention:#8F5420; --alert:#8E3B2F;
+  --tint-pine:#E3ECE6; --tint-ochre:#F1E7D9; --tint-rust:#F0E2DC;
+  --rule:#DED8CA; --rule-strong:#C6BFAD; --line-strong:#87806F; --bar-track:#E7E2D5;
+  /* type roles — design-brief §3: Newsreader speaks, Public Sans operates, Plex Mono counts */
+  --font-display:"Newsreader",Georgia,"Times New Roman",serif;
+  --font-body:"Public Sans","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"IBM Plex Mono","Cascadia Mono",Consolas,ui-monospace,"SF Mono",Menlo,monospace;
+  /* spacing (4px base) */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px; --s8:32px; --s12:48px;
+  --radius-sharp:0; --radius-sm:2px; --radius-md:4px;
+  --shadow-sheet:0 1px 2px rgba(29,43,37,.06),0 4px 14px rgba(29,43,37,.08);
+  --focus-ring:2px solid var(--accent);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--paper-sunk); color:var(--ink);
+  font-family:var(--font-body); font-size:16px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.smallcaps{font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--ink-soft)}
+
+/* ---------- deck chrome ---------- */
+.deck{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--s8) var(--s6) 72px}
+.slide{
+  display:none; width:min(1200px,94vw,calc((100vh - 96px)*16/9)); aspect-ratio:16/9;
+  background:var(--paper-raised); border:1px solid var(--rule);
+  box-shadow:var(--shadow-sheet); border-radius:var(--radius-sharp);
+  padding:clamp(24px,4.2vh,44px) clamp(28px,4vw,56px);
+  flex-direction:column; overflow-y:auto; position:relative;
+}
+.slide.active{display:flex;animation:rise 240ms cubic-bezier(.2,.7,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slide-foot{
+  margin-top:auto;padding-top:var(--s3);border-top:1px solid var(--rule);
+  display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);
+}
+.slide-foot .smallcaps{font-size:11px}
+
+/* ---------- ledger furniture ---------- */
+.masthead{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s6);
+  padding-bottom:var(--s4);border-bottom:2px solid var(--ink)}
+.wordmark{font-family:var(--font-display);font-weight:600;font-size:clamp(26px,3.4vw,38px);
+  line-height:1.1;color:var(--ink);letter-spacing:.01em}
+.masthead .descriptor{margin-top:2px}
+.stamps{display:flex;gap:var(--s2);flex-wrap:wrap;justify-content:flex-end}
+.stamp{display:inline-block;font-family:var(--font-mono);text-transform:uppercase;
+  letter-spacing:.08em;font-size:11px;line-height:1;padding:5px 9px 4px;
+  border:1px solid var(--ink);color:var(--ink);border-radius:var(--radius-sm);white-space:nowrap}
+.stamp-ochre{background:var(--tint-ochre);border-color:var(--attention);color:var(--attention)}
+.stamp-pine{background:var(--tint-pine);border-color:var(--accent);color:var(--accent)}
+.stamp-solid{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+
+.section-marker{display:flex;align-items:center;gap:var(--s3);margin:var(--s6) 0 var(--s4)}
+.section-marker .num{font-family:var(--font-mono);font-size:13px;color:var(--attention);letter-spacing:.08em}
+.section-marker .label{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.12em;
+  font-size:13px;color:var(--ink);font-weight:600}
+.section-marker .dash{flex:1;border-top:1px dashed var(--ink-faint);opacity:.55}
+
+.statement{font-family:var(--font-display);font-weight:500;
+  font-size:clamp(20px,2.6vw,30px);line-height:1.25;color:var(--ink);max-width:62ch}
+.statement em{font-style:italic;color:var(--accent)}
+
+.ledger-row{display:grid;grid-template-columns:150px 1fr;gap:var(--s4);
+  padding:var(--s3) 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.ledger-row:last-of-type{border-bottom:none}
+.ledger-row .stat{font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  font-size:clamp(20px,2.4vw,28px);font-weight:600;color:var(--accent);line-height:1.15}
+.ledger-row .stat.ochre{color:var(--attention)}
+.ledger-row .stat.ink{color:var(--ink)}
+.ledger-row .body{font-size:15px;line-height:1.5;color:var(--ink)}
+.ledger-row .cite{display:block;margin-top:2px}
+
+.band{border:1px solid var(--rule);background:var(--paper);padding:var(--s3) var(--s4);
+  border-radius:var(--radius-sharp);font-size:14.5px;line-height:1.55}
+.band-pine{background:var(--tint-pine);border-color:#C9D8CF}
+.band-ochre{background:var(--tint-ochre);border-color:#E0CDB2}
+.band .smallcaps{display:block;margin-bottom:2px}
+
+/* ruled writing line — the characteristic opening moment */
+.writing-line{position:relative;border-bottom:1px solid var(--line-strong);
+  padding:var(--s4) var(--s2) var(--s3);margin:var(--s6) 0 var(--s2);
+  background:repeating-linear-gradient(transparent,transparent 31px,var(--rule) 31px,var(--rule) 32px)}
+.writing-line .typed{font-size:clamp(18px,2.2vw,24px);color:var(--ink);font-weight:500}
+.writing-line .caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);
+  vertical-align:text-bottom;margin-left:3px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.writing-line .note{position:absolute;right:0;top:-9px;background:var(--paper-raised);padding:0 6px}
+
+/* data bars — the signature viz (hand-rolled, no chart lib) */
+.bars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s4)}
+.bar-cell .bar-label{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);margin-bottom:3px}
+.bar-cell .bar-label .k{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:var(--ink-faint)}
+.bar-cell .bar-label .v{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:var(--ink)}
+.bar{position:relative;height:8px;background:var(--bar-track);border-radius:var(--radius-sharp)}
+.bar i{display:block;height:100%;border-radius:var(--radius-sharp)}
+.bar .fill-cost{background:var(--ink-soft)}
+.bar .fill-earn{background:var(--accent)}
+.bar .fill-grad{background:var(--attention)}
+.budget-line{position:absolute;top:-4px;bottom:-4px;border-left:1px dashed var(--ink)}
+.major-row{display:grid;grid-template-columns:minmax(240px,1.25fr) 1fr;gap:var(--s4);
+  padding:var(--s3) 0;border-bottom:1px solid var(--rule);align-items:center}
+.major-row:last-of-type{border-bottom:none}
+.major-row .name{font-family:var(--font-display);font-weight:500;font-size:17px;line-height:1.25}
+.major-row .meta{margin-top:2px}
+
+/* plan card — printed sheet with accounting double rule */
+.plan-sheet{border:1px solid var(--rule-strong);background:var(--paper);padding:var(--s4) var(--s6);box-shadow:var(--shadow-sheet)}
+.plan-head{display:flex;justify-content:space-between;gap:var(--s4);align-items:flex-start;
+  padding-bottom:var(--s3);border-bottom:1px solid var(--rule)}
+.plan-head .college{font-family:var(--font-display);font-weight:600;font-size:20px}
+.plan-line{display:flex;justify-content:space-between;gap:var(--s4);padding:7px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.plan-line .lbl{font-size:13.5px;color:var(--ink-soft)}
+.plan-line .amt{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+.amt.grant{color:var(--accent)} .amt.loan{color:var(--attention)}
+.subtotal-rule{border-top:1px solid var(--rule-strong);margin-top:var(--s2)}
+.double-rule{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);height:4px;margin:var(--s2) 0}
+.plan-total{display:flex;justify-content:space-between;gap:var(--s4);padding:6px 0;align-items:baseline}
+.plan-total .lbl{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.08em;font-size:11px;color:var(--ink-soft)}
+.plan-total .amt{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:clamp(18px,2vw,24px);font-weight:600;color:var(--ink)}
+.plan-total .amt.accent{color:var(--accent)}
+
+/* compare table */
+.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
+.cmp th,.cmp td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+.cmp th{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:var(--ink-faint);font-weight:600}
+.cmp td:first-child,.cmp th:first-child{text-align:left}
+.cmp td{font-family:var(--font-mono)}
+.cmp .best{background:var(--tint-pine)}
+.delta-band{display:flex;gap:var(--s4);flex-wrap:wrap;margin-top:var(--s3)}
+.delta{flex:1;min-width:150px;border:1px solid var(--rule);background:var(--paper);padding:var(--s2) var(--s3)}
+.delta .k{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:var(--ink-faint);display:block}
+.delta .v{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:19px;font-weight:600;color:var(--accent)}
+.delta .v.ink{color:var(--ink)}
+
+/* stack chips */
+.chips{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.chip{font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;color:var(--ink-soft);
+  border:1px solid var(--rule-strong);padding:4px 8px;border-radius:var(--radius-sm);background:var(--paper)}
+
+/* flow chain (solution slide) */
+.chain{font-family:var(--font-mono);font-size:clamp(11px,1.15vw,13.5px);letter-spacing:.03em;
+  color:var(--ink);background:var(--paper);border:1px solid var(--rule);
+  padding:var(--s3) var(--s4);line-height:2}
+.chain b{color:var(--accent);font-weight:600}
+.chain .sep{color:var(--attention);padding:0 2px}
+
+/* svg diagram */
+.diagram{width:100%;height:auto;margin-top:var(--s2)}
+.svg-box{fill:var(--paper);stroke:var(--line-strong);stroke-width:1}
+.svg-title{font-family:var(--font-mono);font-size:12.5px;font-weight:600;letter-spacing:.08em;fill:var(--ink)}
+.svg-sub{font-family:var(--font-body);font-size:11.5px;fill:var(--ink-soft)}
+.svg-end{font-family:var(--font-mono);font-size:10.5px;fill:var(--accent);letter-spacing:.03em}
+.svg-arrow{stroke:var(--ink-soft);stroke-width:1.5;fill:none}
+.svg-lane{fill:var(--tint-ochre);stroke:var(--attention);stroke-dasharray:4 3;stroke-width:1}
+.svg-lane-text{font-family:var(--font-mono);font-size:11.5px;fill:var(--attention);letter-spacing:.04em}
+.svg-conn{stroke:var(--attention);stroke-dasharray:3 3;stroke-width:1}
+.svg-cap{font-family:var(--font-mono);font-size:10.5px;fill:var(--ink-faint);letter-spacing:.06em}
+
+/* compact ledger variant — dense evidence slides fit a 16:9 sheet at 720p */
+.slide.compact .section-marker{margin:var(--s4) 0 var(--s3)}
+.slide.compact .wordmark{font-size:clamp(20px,2.4vw,26px)}
+.slide.compact .masthead{padding-bottom:var(--s3)}
+.slide.compact .ledger-row{padding:7px 0;grid-template-columns:140px 1fr}
+.slide.compact .ledger-row .body{font-size:14px;line-height:1.45}
+.slide.compact .ledger-row .cite{font-size:10.5px;margin-top:1px}
+.slide.compact .ledger-row .stat{font-size:clamp(17px,2vw,22px)}
+
+/* ---------- navigation ---------- */
+.deck-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:10;
+  display:flex;align-items:center;gap:var(--s3);background:var(--paper-raised);
+  border:1px solid var(--rule-strong);box-shadow:var(--shadow-sheet);
+  padding:6px 10px;border-radius:var(--radius-md)}
+.deck-nav button{font-family:var(--font-mono);font-size:14px;line-height:1;color:var(--ink);
+  background:var(--paper);border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+  padding:6px 12px;cursor:pointer}
+.deck-nav button:hover{background:var(--paper-sunk)}
+.deck-nav button:focus-visible{outline:var(--focus-ring);outline-offset:2px}
+.deck-nav .counter{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12px;
+  letter-spacing:.08em;color:var(--ink-soft);min-width:64px;text-align:center}
+.deck-nav .hint{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-faint);
+  border-left:1px solid var(--rule);padding-left:var(--s3)}
+
+/* ---------- responsive + motion + print ---------- */
+@media (max-width:820px){
+  .slide{aspect-ratio:auto;min-height:80vh}
+  .ledger-row{grid-template-columns:110px 1fr}
+  .bars{grid-template-columns:1fr}
+  .major-row{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+@media print{
+  body{background:#fff}
+  .deck{padding:0;display:block}
+  .slide{display:flex!important;aspect-ratio:auto;min-height:0;width:100%;
+    border:none;box-shadow:none;page-break-after:always;break-after:page;margin:0}
+  .deck-nav{display:none}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ============ SLIDE 1 · COVER — the ledger's first page ============ -->
+<section class="slide" role="group" aria-roledescription="slide" aria-label="Slide 1 of 10: cover">
+  <div class="masthead">
+    <div>
+      <div class="wordmark">GradPath</div>
+      <div class="descriptor smallcaps">Education Decision Ledger</div>
+    </div>
+    <div class="stamps">
+      <span class="stamp stamp-ochre">Division · College+</span>
+      <span class="stamp">Cosmo Hacks 2026</span>
+    </div>
+  </div>
+  <div class="section-marker"><span class="num">00</span><span class="label">The first line</span><span class="dash"></span><span class="smallcaps">Tech for Student &amp; Community Life</span></div>
+  <div class="writing-line">
+    <span class="note smallcaps">Say it — the entire ask</span>
+    <span class="typed">&ldquo;I like marine biology, budget $20k/year&rdquo;</span><span class="caret" aria-hidden="true"></span>
+  </div>
+  <p class="statement" style="margin-top:var(--s6)">
+    Turn one sentence into a <em>financed, earnings-verified education plan</em> — an optimizer
+    that compares real college-cost data and produces a GradBuddy-backed plan you can share.
+  </p>
+  <div class="slide-foot">
+    <span class="smallcaps">Interests in, financed plans out.</span>
+    <span class="smallcaps">Persona A · the decision-maker &nbsp;·&nbsp; Persona B · the router</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 · PROBLEM ============ -->
+<section class="slide" role="group" aria-roledescription="slide" aria-label="Slide 2 of 10: the problem">
+  <div class="masthead">
+    <div><div class="wordmark" style="font-size:clamp(20px,2.4vw,26px)">GradPath</div>
+    <div class="descriptor smallcaps">Education Decision Ledger</div></div>
+    <div class="stamps"><span class="stamp stamp-ochre">Division · College+</span></div>
+  </div>
+  <div class="section-marker"><span class="num">01</span><span class="label">The problem</span><span class="dash"></span></div>
+  <p class="statement" style="margin-bottom:var(--s4)">Paying for education is a <em>basic-needs decision</em>, not a luxury one.</p>
+  <div>
+    <div class="ledger-row">
+      <span class="stat">99%</span>
+      <span class="body">of students report financial stress; 58% link it to mental health.
+        <span class="cite smallcaps">Forbes · May 19 2026</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ochre">3 in 5</span>
+      <span class="body">college students do not have enough to eat or a stable place to live.
+        <span class="cite smallcaps">The Hope Center for Student Basic Needs · Temple University</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ink">Vacated</span>
+      <span class="body">the student-native education-decision explorer space — CollegeVine now markets
+        itself as &ldquo;Intelligent operations for the university&rdquo;: B2B, not student-native.
+        <span class="cite smallcaps">Verified fetch · 2026-12-21</span></span>
+    </div>
+  </div>
+  <div class="band band-pine" style="margin-top:var(--s4)">
+    <span class="smallcaps">The named gap</span>
+    BigFuture (College Board) is free — Vision Builder, College Cost Estimators, Scholarship Search over
+    29,000 programs — but produces <strong>no financed plan</strong>, <strong>no major-level earnings
+    verification loop</strong>, and <strong>no shareable co-branded plan</strong>. That is the gap GradPath fills.
+  </div>
+  <div class="slide-foot">
+    <span class="smallcaps">plan/idea.md §1 — cited, no invented stats</span>
+    <span class="smallcaps">01 / 09</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3 · SOLUTION ============ -->
+<section class="slide" role="group" aria-roledescription="slide" aria-label="Slide 3 of 10: the solution">
+  <div class="masthead">
+    <div><div class="wordmark" style="font-size:clamp(20px,2.4vw,26px)">GradPath</div>
+    <div class="descriptor smallcaps">Education Decision Ledger</div></div>
+    <div class="stamps"><span class="stamp stamp-ochre">Division · College+</span></div>
+  </div>
+  <div class="section-marker"><span class="num">02</span><span class="label">The solution</span><span class="dash"></span></div>
+  <p class="statement" style="margin-bottom:var(--s4)"><em>Interests in, financed plans out.</em></p>
+  <div class="chain">
+    one sentence <span class="sep">→</span> structured interests + budget <span class="sep">→</span>
+    majors · <b>real Scorecard bars</b> <span class="sep">→</span> one click <span class="sep">→</span>
+    <b>financed plan card</b> · GradBuddy <span class="sep">→</span> save <span class="sep">→</span>
+    <b>compare 2–3 plans</b> <span class="sep">→</span> share co-branded link
+  </div>
+  <div style="margin-top:var(--s4)">
+    <div class="ledger-row">
+      <span class="stat ink" style="font-size:15px;letter-spacing:.04em">Persona A</span>
+      <span class="body"><strong>The decision-maker</strong> — a high-school senior or college student choosing a
+        major/college with financial anxiety. Enters vague interests + a budget ceiling.
+        <span class="cite smallcaps">Dual path: SAY IT (chat · local Qwen) or FILL IT (form · zero AI)</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ink" style="font-size:15px;letter-spacing:.04em">Persona B</span>
+      <span class="body"><strong>The router</strong> — a counselor, advisor, or school/nonprofit partner who reviews
+        and shares a student&rsquo;s plan. The GradBuddy Plan API is free for nonprofits and schools (verified).
+        <span class="cite smallcaps">uat.gradbuddy.io/developers · fetched 2026-12-21</span></span>
+    </div>
+  </div>
+  <div class="band band-ochre" style="margin-top:var(--s4)">
+    <span class="smallcaps">Optimization framing</span>
+    &ldquo;Big Life Decisions as Optimization Problems&rdquo; — the GradBuddy workshop title (Dec 20, verbatim).
+    The product is the <strong>orchestration engine</strong>, not a chatbot over an API: every output is a
+    costed, comparable, shareable decision.
+  </div>
+  <div class="slide-foot">
+    <span class="smallcaps">plan/idea.md §2–§3 · Journey A (student) + Journey B (counselor)</span>
+    <span class="smallcaps">02 / 09</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 4 · DEMO ARC I — INTAKE → MAJORS ============ -->
+<section class="slide" role="group" aria-roledescription="slide" aria-label="Slide 4 of 10: demo arc, intake to majors">
+  <div class="masthead">
+    <div><div class="wordmark" style="font-size:clamp(20px,2.4vw,26px)">GradPath</div>
+    <div class="descriptor smallcaps">Education Decision Ledger</div></div>
+    <div class="stamps">
+      <span class="stamp stamp-pine">Intake · AI · Live</span>
+      <span class="stamp">llm_used · true</span>
+    </div>
+  </div>
+  <div class="section-marker"><span class="num">03</span><span class="label">The demo · intake → the ledger of majors</span><span class="dash"></span></div>
+  <div class="writing-line" style="margin:var(--s3) 0 var(--s4)">
+    <span class="typed" style="font-size:clamp(15px,1.8vw,19px)">&ldquo;I like marine biology, budget $20k/year&rdquo;</span>
+    <span class="caret" aria-hidden="true"></span>
+  </div>
+  <div class="major-row">
+    <div>
+      <div class="name">Marine Biology and Marine Science</div>
+      <div class="meta smallcaps">CIP4108 · STEM · Arizona State University Tempe · AZ · Public · 4-year</div>
+    </div>
+    <div class="bars">
+      <div class="bar-cell">
+        <div class="bar-label"><span class="k">Cost / yr</span><span class="v">$11,480</span></div>
+        <div class="bar"><i class="fill-cost" style="width:47.8%"></i><span class="budget-line" style="left:83.3%" title="budget threshold $20,000"></span></div>
+      </div>
+      <div class="bar-cell">
+        <div class="bar-label"><span class="k">Earnings 6-yr</span><span class="v">$58,900</span></div>
+        <div class="bar"><i class="fill-earn" style="width:73.6%"></i></div>
+      </div>
+      <div class="bar-cell">
+        <div class="bar-label"><span class="k">Graduation</span><span class="v">55%</span></div>
+        <div class="bar"><i class="fill-grad" style="width:55%"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="major-row">
+    <div>
+      <div class="name">Marine Biology and Marine Science</div>
+      <div class="meta smallcaps">CIP4108 · STEM · Community College of Denver · CO · Public · 2-year</div>
+    </div>
+    <div class="bars">
+      <div class="bar-cell">
+        <div class="bar-label"><span class="k">Cost / yr</span><span class="v">$2,740</span></div>
+        <div class="bar"><i class="fill-cost" style="width:11.4%"></i><span class="budget-line" style="left:83.3%" title="budget threshold $20,000"></span></div>
+      </div>
+      <div class="bar-cell">
+        <div class="bar-label"><span class="k">Earnings 6-yr</span><span class="v">$50,700</span></div>
+        <div class="bar"><i class="fill-earn" style="width:63.4%"></i></div>
+      </div>
+      <div class="bar-cell">
+        <div class="bar-label"><span class="k">Graduation</span><span class="v">24%</span></div>
+        <div class="bar"><i class="fill-grad" style="width:24%"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="band" style="margin-top:var(--s4)">
+    <span class="smallcaps">What you are seeing</span>
+    6 majors returned for this intake (CIP4108 · 1108 · 1401 · 2703 · 3031 · 4601) with <strong>real
+    Scorecard-style figures</strong> from the seeded SQLite cache — the dashed line is the student&rsquo;s
+    $20,000 budget drawn <em>across</em> the cost bar, so &ldquo;does this fit?&rdquo; is visible inside the data.
+    Bars to scale: cost axis $0–24,000 · earnings axis $0–80,000.
+    <span class="cite smallcaps">Faithful ledger-style recreation of qa/screenshots/majors-data-bars-1280.png</span>
+  </div>
+  <div class="slide-foot">
+    <span class="smallcaps">Deterministic lookup + cache-first data — never the LLM (architecture §4.3)</span>
+    <span class="smallcaps">03 / 09</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5 · DEMO ARC II — PLAN + COMPARE ============ -->
+<section class="slide" role="group" aria-roledescription="slide" aria-label="Slide 5 of 10: demo arc, plan card and comparison">
+  <div class="masthead">
+    <div><div class="wordmark" style="font-size:clamp(20px,2.4vw,26px)">GradPath</div>
+    <div class="descriptor smallcaps">Education Decision Ledger</div></div>
+    <div class="stamps">
+      <span class="stamp stamp-ochre">GradBuddy · Cached</span>
+      <span class="stamp stamp-pine">Narrative · AI · Live</span>
+    </div>
+  </div>
+  <div class="section-marker"><span class="num">04</span><span class="label">The demo · the plan card + the decision surface</span><span class="dash"></span></div>
+  <div style="display:grid;grid-template-columns:1.05fr 1fr;gap:var(--s6);align-items:start">
+    <div class="plan-sheet">
+      <div class="plan-head">
+        <div>
+          <div class="college">University of Florida</div>
+          <div class="meta smallcaps" style="margin-top:2px">Marine Biology and Marine Science · CIP4108</div>
+        </div>
+        <span class="stamp">Budget $10,000/yr</span>
+      </div>
+      <div class="plan-line"><span class="lbl">Tuition &amp; fees (4 yr)</span><span class="amt">$114,704</span></div>
+      <div class="plan-line"><span class="lbl">Average grant aid (4 yr)</span><span class="amt grant">−$61,544</span></div>
+      <div class="plan-line"><span class="lbl">Loans needed vs budget</span><span class="amt loan">$13,160</span></div>
+      <div class="subtotal-rule"></div>
+      <div class="plan-total"><span class="lbl">Four-year net cost</span><span class="amt">$53,160</span></div>
+      <div class="plan-total"><span class="lbl">Projected earnings 6-yr</span><span class="amt accent">$58,900</span></div>
+      <div class="plan-total"><span class="lbl">Payback ratio</span><span class="amt">0.90x</span></div>
+      <div class="double-rule"></div>
+      <div class="plan-line" style="border-bottom:none">
+        <span class="lbl">Co-branded GradBuddy link</span>
+        <span class="amt" style="font-size:12px;color:var(--attention)">SHARE · copy link</span>
+      </div>
+    </div>
+    <div>
+      <table class="cmp">
+        <caption class="smallcaps" style="text-align:left;padding-bottom:6px">Compare · two saved plans · all deltas computed deterministically</caption>
+        <thead><tr><th>Row</th><th>ASU Tempe</th><th>CC Denver + transfer</th></tr></thead>
+        <tbody>
+          <tr><td>Four-year total</td><td>$45,920</td><td class="best">$10,960 · Best cost</td></tr>
+          <tr><td>Earnings 6-yr</td><td class="best">$58,900 · Best earnings</td><td>$50,700</td></tr>
+          <tr><td>Debt spread</td><td colspan="2" style="text-align:left;color:var(--ink-soft)">computed row — lightest → heaviest</td></tr>
+        </tbody>
+      </table>
+      <div class="delta-band">
+        <div class="delta"><span class="k">Cost gap</span><span class="v">+$34,960</span></div>
+        <div class="delta"><span class="k">Earnings gap</span><span class="v">+$8,200</span></div>
+        <div class="delta"><span class="k">Explain</span><span class="v ink" style="font-size:13px">4 AI sentences · every number grounded</span></div>
+      </div>
+      <p class="smallcaps" style="margin-top:var(--s3);line-height:1.7">
+        76.1% = 34,960 / 45,920 — verified in qa/report.md §2.6. Deltas are deterministic math
+        (services/compare.py); the LLM only words the tradeoffs.
+      </p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span class="smallcaps">One sentence of input → a financed, shareable plan on screen (idea.md §7)</span>
+    <span class="smallcaps">04 / 09</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 6 · TECHNICAL IMPLEMENTATION ============ -->
+<section class="slide" role="group" aria-roledescription="slide" aria-label="Slide 6 of 10: technical implementation and the LLM firewall">
+  <div class="masthead">
+    <div><div class="wordmark" style="font-size:clamp(20px,2.4vw,26px)">GradPath</div>
+    <div class="descriptor smallcaps">Education Decision Ledger</div></div>
+    <div class="stamps"><span class="stamp stamp-ochre">LLM-firewall</span></div>
+  </div>
+  <div class="section-marker"><span class="num">05</span><span class="label">How it&rsquo;s built · the architecture</span><span class="dash"></span></div>
+  <svg class="diagram" viewBox="0 0 1160 252" role="img"
+       aria-label="Architecture: intake, local vLLM structured output, Scorecard cache, GradBuddy plan math, comparison — with a fallback lane beneath every station.">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#55625B"/>
+      </marker>
+    </defs>
+    <text class="svg-cap" x="8" y="16">DEMO-ARC DATA FLOW · plan/architecture.mmd</text>
+    <g>
+      <rect class="svg-box" x="8" y="34" width="216" height="118"/>
+      <text class="svg-title" x="24" y="62">INTAKE</text>
+      <text class="svg-sub" x="24" y="84">chat + form dual path</text>
+      <text class="svg-sub" x="24" y="102">one sentence → structured</text>
+      <text class="svg-end" x="24" y="132">POST /api/intake</text>
+    </g>
+    <line class="svg-arrow" x1="224" y1="93" x2="240" y2="93" marker-end="url(#arrow)"/>
+    <g>
+      <rect class="svg-box" x="240" y="34" width="216" height="118"/>
+      <text class="svg-title" x="256" y="62">LOCAL vLLM</text>
+      <text class="svg-sub" x="256" y="84">Qwen4-35B-A3B-Abliterated</text>
+      <text class="svg-sub" x="256" y="102">structured JSON · json_mode</text>
+      <text class="svg-end" x="256" y="132">fih.luranix.win/v1</text>
+    </g>
+    <line class="svg-arrow" x1="456" y1="93" x2="472" y2="93" marker-end="url(#arrow)"/>
+    <g>
+      <rect class="svg-box" x="472" y="34" width="216" height="118"/>
+      <text class="svg-title" x="488" y="62">SCORECARD CACHE</text>
+      <text class="svg-sub" x="488" y="84">SQLite · 6 tables · WAL</text>
+      <text class="svg-sub" x="488" y="102">cost · earnings · graduation</text>
+      <text class="svg-end" x="488" y="132">GET /api/majors</text>
+    </g>
+    <line class="svg-arrow" x1="688" y1="93" x2="704" y2="93" marker-end="url(#arrow)"/>
+    <g>
+      <rect class="svg-box" x="704" y="34" width="216" height="118"/>
+      <text class="svg-title" x="720" y="62">PLAN MATH</text>
+      <text class="svg-sub" x="720" y="84">GradBuddy live → cached</text>
+      <text class="svg-sub" x="720" y="102">→ deterministic renderer</text>
+      <text class="svg-end" x="720" y="132">POST /api/plan</text>
+    </g>
+    <line class="svg-arrow" x1="920" y1="93" x2="936" y2="93" marker-end="url(#arrow)"/>
+    <g>
+      <rect class="svg-box" x="936" y="34" width="216" height="118"/>
+      <text class="svg-title" x="952" y="62">COMPARE + SHARE</text>
+      <text class="svg-sub" x="952" y="84">deterministic delta math</text>
+      <text class="svg-sub" x="952" y="102">2–3 plans · co-branded link</text>
+      <text class="svg-end" x="952" y="132">GET /api/compare · /api/share</text>
+    </g>
+    <line class="svg-conn" x1="116" y1="152" x2="116" y2="190"/>
+    <line class="svg-conn" x1="348" y1="152" x2="348" y2="190"/>
+    <line class="svg-conn" x1="580" y1="152" x2="580" y2="190"/>
+    <line class="svg-conn" x1="812" y1="152" x2="812" y2="190"/>
+    <line class="svg-conn" x1="1044" y1="152" x2="1044" y2="190"/>
+    <rect class="svg-lane" x="8" y="190" width="1144" height="44"/>
+    <text class="svg-lane-text" x="580" y="216" text-anchor="middle">FALLBACK LANE — keyword intake · template narrative · template explain · cached plan · seeded cache (every upstream has a cached-or-fallback adapter)</text>
+  </svg>
+  <div class="chips">
+    <span class="chip">React 19 + Vite 7 + TypeScript</span>
+    <span class="chip">FastAPI + uvicorn</span>
+    <span class="chip">SQLite · WAL</span>
+    <span class="chip">self-hosted vLLM · OpenAI-compatible</span>
+    <span class="chip">12 endpoints</span>
+    <span class="chip">hash routing · zero router dep</span>
+    <span class="chip">hand-rolled CSS data bars</span>
+  </div>
+  <p class="smallcaps" style="margin-top:var(--s3);line-height:1.8">
+    Numbers never come from the LLM — planner.py computes gross / grant / net / debt / payback;
+    the model writes prose around final figures. Deliberately NOT built: auth, ORM, CSS framework —
+    the complexity budget goes to the structured-output contract, the plan math, and the cache-first data layer.
+  </p>
+  <div class="slide-foot">
+    <span class="smallcaps">plan/architecture.md §1–§7 · cache-first: zero live network calls at demo time</span>
+    <span class="smallcaps">05 / 09</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7 · AI DISCLOSURE ============ -->
+<section class="slide compact" role="group" aria-roledescription="slide" aria-label="Slide 7 of 10: AI disclosure">
+  <div class="masthead">
+    <div><div class="wordmark" style="font-size:clamp(20px,2.4vw,26px)">GradPath</div>
+    <div class="descriptor smallcaps">Education Decision Ledger</div></div>
+    <div class="stamps"><span class="stamp stamp-pine">AI · disclosed</span></div>
+  </div>
+  <div class="section-marker"><span class="num">06</span><span class="label">AI disclosure</span><span class="dash"></span></div>
+  <div>
+    <div class="ledger-row">
+      <span class="stat ink" style="font-size:14px;letter-spacing:.06em">Model</span>
+      <span class="body"><strong>Qwen4-35B-A3B-Abliterated</strong> — self-hosted vLLM, OpenAI-compatible, at
+        fih.luranix.win/v1. <strong>No paid AI APIs anywhere.</strong>
+        <span class="cite smallcaps">env-configurable base URL / model / key — the endpoint can move without code changes</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ink" style="font-size:14px;letter-spacing:.06em">Contract</span>
+      <span class="body"><code class="mono" style="font-size:13px">response_format: json_object</code> + strict schema validators;
+        <strong>one repair retry</strong>, then deterministic fallback (keyword map + template sentences).
+        <span class="cite smallcaps">temperature 0.3 · max_tokens 1200 · timeout 20–60s · 2 retries with exponential backoff</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ink" style="font-size:14px;letter-spacing:.06em">Numbers</span>
+      <span class="body"><strong>Never LLM-sourced.</strong> Plan math is deterministic (services/planner.py);
+        the LLM writes narrative and tradeoff prose around final figures only — injected text cannot alter plan math.
+        <span class="cite smallcaps">verified qa/security.md §2 (prompt injection bound)</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ink" style="font-size:14px;letter-spacing:.06em">Privacy</span>
+      <span class="body">No PII collected or logged. LLM egress = <strong>the interest sentence only</strong>, to the
+        self-hosted endpoint. <strong>No third-party data egress.</strong>
+        <span class="cite smallcaps">verified qa/security.md §2 (data / privacy)</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ink" style="font-size:14px;letter-spacing:.06em">Firewall</span>
+      <span class="body">LLM-down: the full loop — intake → majors → plan → compare → share — completes with
+        <strong>zero AI calls</strong>. Proven by e2e: <code class="mono" style="font-size:12.5px">llm_used:false · fallback:true · narrative_fallback:true</code>.
+        <span class="cite smallcaps">test_e2e.py step 9 · monkeypatched llm.chat raising · /health degrades honestly, never a 5xx</span></span>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span class="smallcaps">idea.md §4 · AI-vs-deterministic split + LLM-down fallback</span>
+    <span class="smallcaps">06 / 09</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8 · EVIDENCE ============ -->
+<section class="slide compact" role="group" aria-roledescription="slide" aria-label="Slide 8 of 10: verified evidence">
+  <div class="masthead">
+    <div><div class="wordmark" style="font-size:clamp(20px,2.4vw,26px)">GradPath</div>
+    <div class="descriptor smallcaps">Education Decision Ledger</div></div>
+    <div class="stamps"><span class="stamp stamp-pine">All gates · PASS</span></div>
+  </div>
+  <div class="section-marker"><span class="num">07</span><span class="label">The receipts · verified evidence</span><span class="dash"></span></div>
+  <div>
+    <div class="ledger-row">
+      <span class="stat">290 + 111</span>
+      <span class="body">backend pytest + frontend vitest, <strong>green</strong> — 290 passed in 80.38s ·
+        111 tests across 9 files in 6.55s.
+        <span class="cite smallcaps">qa/report.md §1 · qa/security.md §3 (re-verified after security fixes)</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat">18/18</span>
+      <span class="body"><strong>live integration gate</strong> — health · intake chat+form · majors · colleges ·
+        plan A/B · share · saved CRUD · compare · explain · frontend shell + proxy — all 200/201.
+        <span class="cite smallcaps">qa/integration.json · summary &ldquo;18/18 passed&rdquo;</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat">10</span>
+      <span class="body"><strong>e2e journey tests</strong> incl. the full LLM-down loop — hermetic, throwaway temp DBs,
+        zero live network. <span class="cite smallcaps">test_e2e.py · run_demo.md verification commands</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ochre">10/10</span>
+      <span class="body"><strong>slop scan PASS</strong> — every banned pattern cleared; single source of design values
+        (zero hex outside tokens.css). <span class="cite smallcaps">qa/report.md §3</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ochre" style="font-size:clamp(16px,1.9vw,22px)">13.41:1 → 4.97:1</span>
+      <span class="body"><strong>AA contrast verified</strong> (WCAG 2.x relative-luminance math) — ink-on-paper down to
+        attention-on-tint-ochre; every meaningful pair ≥ 4.5:1.
+        <span class="cite smallcaps">design-brief §4 · qa/report.md §3 spot-check</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat">0</span>
+      <span class="body"><strong>npm audit vulnerabilities</strong> · pip-audit: 183 packages audited, no known
+        vulnerabilities. <span class="cite smallcaps">qa/security.md §3</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ink">45 / 288KB</span>
+      <span class="body"><strong>production build</strong> — 45 modules transformed · 288.83 kB JS + 69.08 kB CSS ·
+        built in 1.51s. <span class="cite smallcaps">qa/report.md §1 · deployment/checklist.md</span></span>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span class="smallcaps">Every number on this slide traces to a file in the repo</span>
+    <span class="smallcaps">07 / 09</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 9 · WHY IT MATTERS ============ -->
+<section class="slide" role="group" aria-roledescription="slide" aria-label="Slide 9 of 10: why it matters">
+  <div class="masthead">
+    <div><div class="wordmark" style="font-size:clamp(20px,2.4vw,26px)">GradPath</div>
+    <div class="descriptor smallcaps">Education Decision Ledger</div></div>
+    <div class="stamps"><span class="stamp stamp-ochre">Division · College+</span></div>
+  </div>
+  <div class="section-marker"><span class="num">08</span><span class="label">Why it matters</span><span class="dash"></span></div>
+  <p class="statement" style="margin-bottom:var(--s4)">The money decision stops being scary and starts being <em>optimizable</em>.</p>
+  <div>
+    <div class="ledger-row">
+      <span class="stat ink" style="font-size:14px;letter-spacing:.06em">For the student</span>
+      <span class="body">one vague sentence becomes a <strong>costed, earnings-verified, shareable plan</strong> —
+        with the budget threshold visible inside the data, and a financed Plan API output (costs + grants + loans)
+        instead of a bare cost estimate.
+        <span class="cite smallcaps">Journey A · idea.md §2</span></span>
+    </div>
+    <div class="ledger-row">
+      <span class="stat ink" style="font-size:14px;letter-spacing:.06em">For the router</span>
+      <span class="body">a counselor, parent, or school partner opens a <strong>read-only co-branded plan</strong>,
+        reviews the tradeoffs in plain language, adjusts constraints, and re-generates.
+        <span class="cite smallcaps">Journey B · GradBuddy Plan API free for nonprofits and schools</span></span>
+    </div>
+  </div>
+  <div class="band band-pine" style="margin-top:var(--s4)">
+    <span class="smallcaps">Theme fit — both halves</span>
+    &ldquo;Tech for Student &amp; Community Life&rdquo;: the individual student&rsquo;s plan <em>and</em> the
+    institutions that route students to help. Division: <strong>College+</strong> (undergraduate, master&rsquo;s, PhD).
+  </div>
+  <div class="band band-ochre" style="margin-top:var(--s3)">
+    <span class="smallcaps">GradBuddy track</span>
+    $300 cash track ($200 Best Overall, division-agnostic) — &ldquo;best project helping students make informed
+    decisions about paying for education&rdquo;. Plan-API use is considered in judging (not mandatory).
+    <span class="cite smallcaps">research/brief.json §sponsors/§judging</span>
+  </div>
+  <div class="slide-foot">
+    <span class="smallcaps">idea.md §1–§2 · brief.json</span>
+    <span class="smallcaps">08 / 09</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 10 · THE CLOSE ============ -->
+<section class="slide" role="group" aria-roledescription="slide" aria-label="Slide 10 of 10: closing statement">
+  <div class="masthead">
+    <div><div class="wordmark" style="font-size:clamp(20px,2.4vw,26px)">GradPath</div>
+    <div class="descriptor smallcaps">Education Decision Ledger</div></div>
+    <div class="stamps">
+      <span class="stamp stamp-ochre">Division · College+</span>
+      <span class="stamp">Cosmo Hacks 2026</span>
+    </div>
+  </div>
+  <div class="section-marker"><span class="num">09</span><span class="label">The close</span><span class="dash"></span></div>
+  <p class="statement" style="font-size:clamp(24px,3.2vw,38px);margin:var(--s6) 0 var(--s4)">
+    &ldquo;GradPath turns the scariest decision — paying for college — into an
+    <em>optimization problem you can see, compare, and share</em>.&rdquo;
+  </p>
+  <div class="chain" style="margin-bottom:var(--s4)">
+    <b>INTERESTS IN, FINANCED PLANS OUT.</b>
+  </div>
+  <div class="writing-line" style="margin:0 0 var(--s4)">
+    <span class="note smallcaps">The first entry — and every entry after it</span>
+    <span class="typed" style="font-size:clamp(15px,1.8vw,19px)">&ldquo;I like marine biology, budget $20k/year&rdquo;</span>
+  </div>
+  <div class="chips" style="margin-top:0">
+    <span class="chip">STEM · Marine Biology</span>
+    <span class="chip">plan · $53,160 net · 0.90x payback</span>
+    <span class="chip">compare · 2 plans</span>
+    <span class="chip">shared · co-branded</span>
+  </div>
+  <div class="slide-foot">
+    <span class="smallcaps">Demo video + public repo: Devpost submission · built during the official Cosmo Hacks 2026 build period</span>
+    <span class="smallcaps">09 / 09</span>
+  </div>
+</section>
+
+</div>
+
+<nav class="deck-nav" aria-label="Slide navigation">
+  <button type="button" id="prev" aria-label="Previous slide">&#8249;</button>
+  <span class="counter" id="counter" aria-live="polite">1 / 10</span>
+  <button type="button" id="next" aria-label="Next slide">&#8250;</button>
+  <span class="hint" aria-hidden="true">&#8592; &#8594; navigate</span>
+</nav>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('counter');
+  var i = 0;
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, k){
+      s.classList.toggle('active', k === i);
+      s.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    });
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    if (history.replaceState) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function next(){ show(i + 1); }
+  function prev(){ show(i - 1); }
+  document.addEventListener('keydown', function(e){
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown': e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End': e.preventDefault(); show(slides.length - 1); break;
+    }
+  });
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+  var h = parseInt((location.hash || '').replace('#', ''), 10);
+  show(isNaN(h) ? 0 : h - 1);
+})();
+</script>
+</body>
+</html>
