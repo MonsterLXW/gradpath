@@ -1,0 +1,17 @@
+# Backend-local ignores (task t04). The repo-root .gitignore already covers
+# these; this file keeps app/backend/ self-consistent if it is ever checked
+# out on its own. Mirrors the root patterns — no contradictions.
+
+# secrets — never commit real keys (root: .env / .env.*)
+.env
+.env.*
+!.env.example
+
+# runtime data — SQLite db files + WAL siblings (root keeps
+# app/backend/data/.gitkeep tracked; db files stay out)
+data/*.db*
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
