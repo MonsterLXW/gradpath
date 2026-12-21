@@ -70,27 +70,40 @@
       ]
     },
     "9": {
-      "status": "running",
-      "note": "hf-qa dispatched (then hf-security sequentially per owner one-agent rule): full suites (288 backend + 111 frontend), browser demo-arc pass + 375/768/1280 screenshots, manifesto slop scan, edge cases, fixes -> qa/report.md + qa/screenshots/; gate: all PASS-or-fixed, security no unfixed Critical/High",
-      "artifacts": []
+      "status": "done",
+      "note": "BOTH GATES PASS: qa/report.md (22 PASS; 288+111 tests; browser demo-arc at 375/768/1280; 15 screenshots; slop scan PASS; plan math independently recomputed; favicon bug fixed) + qa/security.md (0 Critical/High; SEC-1 CORS wildcard→named origin FIXED, SEC-2 slug bounds FIXED, 6 accepted demo-scope limitations documented; npm audit 0 vulns, pip-audit clean; 290 backend tests re-verified)",
+      "artifacts": [
+        "qa/report.md",
+        "qa/screenshots/",
+        "qa/security.md"
+      ]
     },
     "10": {
-      "status": "pending",
-      "note": "",
-      "artifacts": []
+      "status": "done",
+      "note": "deployment/ verified (8 files): README (env matrix + 3 options + readiness checklist), deploy-notes, .env.example (placeholders), docker-compose + 2 Dockerfiles + nginx.conf (local-only prepared, never published), checklist.md (official-req mapping + NEEDS-HUMAN); production build re-run green (45 modules, hashes identical to QA); live stack re-probed healthy",
+      "artifacts": [
+        "deployment/"
+      ]
     },
     "11": {
-      "status": "pending",
-      "note": "",
-      "artifacts": []
+      "status": "done",
+      "note": "presentation/ verified (5 files): slides.html (10 slides, self-contained, browser-verified 0 console errors + arrow-key nav + print-friendly, 4 render screenshots folded into presentation/screenshots/), demo-script.md (8 beats 3:00, division-first, shot-by-shot + recording checklist + fallback rehearsal), qa-prep.md (12 judge Q&As), technical-explanation.md (mission §6: model selection/pipeline/data flow/performance/evaluation/failure cases), outline.md (2-min + 5-min pitch); all numbers trace to verified evidence",
+      "artifacts": [
+        "presentation/"
+      ]
     },
     "12": {
-      "status": "pending",
-      "note": "",
-      "artifacts": []
+      "status": "done",
+      "note": "submission package verified: README.md (221L, Quiet Ledger voice, install/architecture/stack/features/screenshots/testing/AI-disclosure), LICENSE (MIT, holder placeholder), submission/devpost-draft.md (221L, all fields paste-ready, every figure traced), submission/compliance-checklist.md (14 requirements: 9 DONE-prepared, 5 NEEDS-HUMAN); judge simulation 86/100 written to qa/judge-simulation.md",
+      "artifacts": [
+        "README.md",
+        "LICENSE",
+        "submission/",
+        "qa/judge-simulation.md"
+      ]
     }
   },
-  "current_phase": 9,
+  "current_phase": 12,
   "selected_idea": "GradPath — Turn 'I like marine biology' into a financed, earnings-verified education plan: interests in → Scorecard-verified majors → GradBuddy-backed financed plan card + co-branded link → multi-plan comparison. College+ division. Phase-4 re-score 78/100, only finalist on a cash track ($300 GradBuddy). LLM-firewall: full loop works with vLLM down.",
   "ports": {
     "backend": 8301,
@@ -102,5 +115,6 @@
     "judging": "5 categories x 20 pts: Creativity, Functionality, Technical Implementation, Impact+Theme Fit, Presentation; workshop participation bonus",
     "theme": "Tech for Student & Community Life",
     "owner_rules": "max 2 concurrent subagents; no Claude attribution in commits; agents do passive/file/web recon only — no controlling the PC or typing into open apps"
-  }
+  },
+  "run_status": "COMPLETE — all 12 phases done; remaining work is operator-side (NEEDS-HUMAN table in submission/compliance-checklist.md)"
 }
