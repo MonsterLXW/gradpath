@@ -1,0 +1,179 @@
+{
+  "name": "Cosmo Hacks 2026",
+  "url": "https://www.cosmohacks.com/",
+  "theme": "Tech for Student & Community Life",
+  "summary": "Free fully-online international student hackathon. Build a useful project that solves one clear problem for students, schools, or local communities (app, game, website, tool, or experiment). Two student divisions judged separately: Middle & High School (ages 13-18) and College+ (undergraduate, master's, PhD). Teams of 1-4, all teammates in the same division. 30-day build period. AI tools allowed with disclosure. Submission via Devpost with public GitHub repo and 2-3 minute demo video.",
+  "fetched": "2026-12-21",
+  "dates": {
+    "build_period_start": "December 19, 2026 10:00 AM CST (UTC-6) — Opening Ceremony",
+    "build_period_end": "January 18, 2027 4:00 PM CST — registration, projects, and workshop forms due; final submission versions locked for judging",
+    "judging": "January 18-22, 2027 — eligibility checks and remote judging, starting after submissions close",
+    "winners_announced": "January 23, 2027 10:00 AM CST (4:00 PM UTC) — closing ceremony, live or with slides on website/Devpost/Discord",
+    "perk_redeem_deadline_example": "n8n Cloud Pro perk must be redeemed by January 24, 2027",
+    "note": "All event times CST (UTC-6). Registration stays open until the submission deadline."
+  },
+  "divisions": [
+    {
+      "name": "Middle & High School",
+      "eligibility": "Ages 13-18, students in middle or high school",
+      "judged_separately": true
+    },
+    {
+      "name": "College+",
+      "eligibility": "Undergraduate, master's, and PhD students",
+      "judged_separately": true
+    }
+  ],
+  "team_rules": {
+    "min_size": 1,
+    "max_size": 4,
+    "constraints": [
+      "All teammates must compete in the same division (school and college students cannot team up)",
+      "Each participant may be part of only one team and one final submission"
+    ]
+  },
+  "rules": [
+    {"rule": "All projects must follow the theme: Tech for Student & Community Life. Build something that helps students, schools, or local communities.", "source": "https://www.cosmohacks.com/rules.html"},
+    {"rule": "The event and building begin during the Opening Ceremony on December 19, 2026 at 10:00 AM CST and end January 18, 2027 at 4:00 PM CST.", "source": "https://www.cosmohacks.com/rules.html"},
+    {"rule": "Your project must be your team's own work from this build period. Prebuilt finished projects are not allowed.", "source": "https://www.cosmohacks.com/rules.html"},
+    {"rule": "You can build an app, website, game, tool, experiment, or another tech project. Open source libraries, APIs, design assets, and other third party tools are allowed when used legally and appropriately.", "source": "https://www.cosmohacks.com/rules.html"},
+    {"rule": "Do not submit copied work or present someone else's project as your own.", "source": "https://www.cosmohacks.com/rules.html"},
+    {"rule": "AI tools are allowed. Disclose which tools you used and how they helped. Your team must understand the project you submit and be able to explain what you built and how AI was used. Judges may ask questions about your code, design choices, or development process.", "source": "https://www.cosmohacks.com/rules.html"},
+    {"rule": "Submit one public GitHub repository containing the project code. We'll review submitted GitHub repositories, including commit history, when deciding prize eligibility.", "source": "https://www.cosmohacks.com/rules.html + https://www.cosmohacks.com/"},
+    {"rule": "Submit a 2 to 3 minute demo video showing what you built and how it works. Judges must be able to open the video.", "source": "https://www.cosmohacks.com/rules.html"},
+    {"rule": "State your division (Middle/High School or College/University) at the start of your demo video. Projects that omit this are ineligible for prizes.", "source": "https://www.cosmohacks.com/"},
+    {"rule": "Registration and final submissions close at 4:00 PM CST on January 18, 2027. Final submission versions are locked for judging at the deadline.", "source": "https://www.cosmohacks.com/rules.html"},
+    {"rule": "To qualify for prizes, your team must build its project during the official Cosmo Hacks build period. Reusing a substantially identical project from an earlier hackathon makes your entry ineligible for prizes. If you build on prior work, clearly disclose what already existed and what your team built during Cosmo Hacks.", "source": "https://www.cosmohacks.com/"},
+    {"rule": "Be respectful to participants, organizers, mentors, judges, and sponsors. Projects must not contain illegal, hateful, harassing, or deliberately harmful content. Teams are responsible for making sure they have permission to use any third party content included in their submission.", "source": "https://www.cosmohacks.com/rules.html"},
+    {"rule": "Python and libraries such as PyTorch and NiceGUI are allowed (FAQ example of permitted tech).", "source": "https://www.cosmohacks.com/ (FAQ)"},
+    {"rule": "Can international students participate? Yes, the event is fully online. Prize eligibility varies by sponsor; Kensington hardware requires a US shipping address.", "source": "https://www.cosmohacks.com/ (FAQ)"}
+  ],
+  "judging": {
+    "scale": "Five criteria, 20 points each, base score out of 100. Both divisions use the same rubric and are judged separately. Judges use external score sheets; organizers average the project scores and add verified workshop bonuses separately.",
+    "score_guide": {
+      "0": "Missing or cannot be evaluated.",
+      "1-5": "Limited evidence; major gaps.",
+      "6-10": "Partially meets the criterion.",
+      "11-15": "Meets the criterion well.",
+      "16-20": "Exceptionally strong, with clear evidence."
+    },
+    "criteria": [
+      {"criterion": "Creativity", "weight": 20, "rubric_verbatim": "Is the idea original, or does it improve an existing solution in a thoughtful way?", "homepage_blurb": "A fresh idea or a thoughtful improvement on an existing solution."},
+      {"criterion": "Functionality", "weight": 20, "rubric_verbatim": "Do the main features work? Does the demo show a usable project?", "homepage_blurb": "Working features and a demo that shows what your project can do."},
+      {"criterion": "Technical implementation", "weight": 20, "rubric_verbatim": "Is the project built well? Can the team explain its code, tools, and technical decisions?", "homepage_blurb": "Well-built code and a clear understanding of your tools and decisions."},
+      {"criterion": "Impact and theme fit", "weight": 20, "rubric_verbatim": "Does it address a clear problem for students, schools, or communities? Would the intended users benefit?", "homepage_blurb": "A useful solution for students, schools, or local communities."},
+      {"criterion": "Presentation", "weight": 20, "rubric_verbatim": "Does the submission clearly explain the problem, solution, how it was built, and demonstrate it working?", "homepage_blurb": "A clear explanation of your idea, how you built it, and how it works."}
+    ],
+    "workshop_bonus": {
+      "mechanics": "Earn 3 bonus points per team per workshop, verified through the attendance form. Attend live to qualify. If a time zone conflict prevents live attendance, explain it on the form, watch the recording, and submit a short takeaway. The bonus is capped at 3 points per team per workshop, regardless of how many teammates attend.",
+      "deadline": "Submit attendance forms and any recording takeaways by January 18, 2027 at 4:00 PM CST.",
+      "max_confirmed_workshops": 7,
+      "max_possible_bonus": 21
+    },
+    "tie_breakers": "Ties are decided by impact and theme fit, then functionality, then technical implementation.",
+    "ai_policy_in_judging": "AI tools are allowed. Disclose how you used them and be ready to explain your work. AI use does not automatically lower your score.",
+    "gradbuddy_note": "Using the GradBuddy API is considered as part of the judging criteria (for the GradBuddy track) but is not mandatory for eligibility."
+  },
+  "required_deliverables": [
+    "One public GitHub repository containing the project code (commit history reviewed for prize eligibility)",
+    "2-3 minute demo video showing what you built and how it works; judges must be able to open the video; state your division at the start of the video (omission = ineligible for prizes)",
+    "Devpost submission with project description including explanation of any AI use",
+    "Workshop attendance forms (and recording takeaways if not attending live) by January 18, 2027 4:00 PM CST to earn bonus points"
+  ],
+  "tech_constraints": [
+    "Must be built during the official build period (Dec 19, 2026 10:00 AM CST - Jan 18, 2027 4:00 PM CST); prebuilt finished projects not allowed",
+    "Public GitHub repo required",
+    "Open source libraries, APIs, design assets, and third-party tools allowed when used legally and appropriately",
+    "Any form factor: app, website, game, tool, experiment",
+    "FAQ explicitly allows Python and libraries such as PyTorch and NiceGUI",
+    "AI usage permitted but must be disclosed and understood; team must be able to explain code/design/development process to judges",
+    "No substantially identical prior projects for prize eligibility; disclose what pre-existed if building on prior work",
+    "Third-party content requires permission; no illegal/hateful/harassing/deliberately harmful content"
+  ],
+  "sponsors": [
+    {"name": "GradBuddy", "role": "Cash track sponsor ($300: $200 Best Overall + $100 Best High School); best project helping students make informed decisions about paying for education", "offer": "GradBuddy Plan API for Partners (send student costs/grants/loan options, get back a plan + co-branded link; free for nonprofits and schools; College Cost Planner, Compare Colleges)", "url": "https://uat.gradbuddy.io/developers"},
+    {"name": "ONLYOFFICE", "role": "Cash sponsor ($150 toward division prizes)", "offer": "Productivity suite", "url": "https://www.onlyoffice.com/"},
+    {"name": "Defold", "role": "Official Game Engine Partner; cash prizes and Steam gift cards (Defold track: EUR 245 in Steam gift cards, up to 10 winning games: 1st EUR100, 2nd EUR50, 3rd EUR25, 4th-10th EUR10 each); workshop + mentoring", "offer": "Game engine", "url": "https://defold.com/"},
+    {"name": "Algoverse", "role": "Cash sponsor ($50)", "offer": "15% off programs for participants, 30% off for winning teams; AI research programs", "url": "https://algoverseairesearch.org/"},
+    {"name": "Thunderstrike FTC 33535", "role": "Cash sponsor ($50); mechanical design workshop Jan 18, 2027 10:30 AM CST (30-45 min)", "offer": "FTC team", "url": "https://teamthunderstrike.org/"},
+    {"name": "Bear Force FRC 8338", "role": "Cash sponsor (50 CAD); opening ceremony introduction", "offer": "FRC team", "url": "https://bearforce8338.org/sponsorship"},
+    {"name": "Legend FTC 21227", "role": "Cash sponsor ($20); opening ceremony introduction", "offer": "FTC team", "url": "https://legendftc.com/"},
+    {"name": "Kensington", "role": "Physical prize sponsor", "offer": "Four keyboard and mouse sets for winners, plus one raffle keyboard; US shipping address required; models subject to availability", "url": "https://www.kensington.com/"},
+    {"name": "WCH", "role": "Physical prize sponsor", "offer": "Four CH32H417 development board kits with WCH-Link tools; DHL shipping where available; winners cover customs/clearance duties", "url": "UNVERIFIED (no sponsor URL on homepage)"},
+    {"name": "Banana Pi", "role": "Physical prize sponsor", "offer": "Four BPI-M2 Zero boards with power supplies; eligible shipping countries and allocation TBD", "url": "https://www.banana-pi.org/"},
+    {"name": "Formaloo", "role": "In-kind + workshop sponsor (Formaloo CEO hosts Dec 19 workshop)", "offer": "$500 in credits for each of the top three teams; participant workshop", "url": "https://www.formaloo.com/"},
+    {"name": "Deployxa", "role": "Infrastructure sponsor", "offer": "$1,000/$500/$250 credits for 1st/2nd/3rd; free event hosting plus 90 days afterward for participants", "url": "https://deployxa.com/"},
+    {"name": "MeDo", "role": "In-kind sponsor", "offer": "1,500/1,000/500 credits for 1st/2nd/3rd plus participant sign-up credits (300 per participant); 10% off all subscriptions", "url": "https://medo.dev/home"},
+    {"name": "Momen", "role": "In-kind + workshop sponsor (workshop Dec 19 9:00-9:30 PM; founder/CEO as judge and mentor)", "offer": "$2,000 in credits for the winning project plus $100 per eligible participant; participants get $100 in credits", "url": "https://momen.app/"},
+    {"name": "ProtoFlow", "role": "In-kind sponsor", "offer": "$25 in credits per eligible participant plus additional credits for the top three teams", "url": "https://www.protoflow.ai/"},
+    {"name": "Adaption Labs", "role": "In-kind sponsor", "offer": "$1,000 in additional credits per member of the winning team; $500 in platform credits and three months of premium access per eligible participant", "url": "https://adaptionlabs.ai/"},
+    {"name": "DevSwarm", "role": "In-kind sponsor", "offer": "One year of Pro access for winners; one month of Pro for participants", "url": "https://devswarm.ai/"},
+    {"name": "Mobbin", "role": "In-kind sponsor", "offer": "One year of Pro access for winning teams; three months of Pro for eligible participants (up to 500)", "url": "https://mobbin.com/"},
+    {"name": "CodeCrafters", "role": "In-kind sponsor", "offer": "VIP memberships for three winning teams, with longer access for higher placements", "url": "https://codecrafters.io/"},
+    {"name": "Pyxel Edit", "role": "In-kind sponsor", "offer": "12 licenses for the top three teams, up to four per team", "url": "https://pyxeledit.com/"},
+    {"name": "Esoteric Software", "role": "In-kind sponsor", "offer": "One-year Spine Professional license for the first-place winning team", "url": "https://esotericsoftware.com/"},
+    {"name": "CleanShot X", "role": "In-kind sponsor", "offer": "Eight licenses for the top two teams", "url": "https://cleanshot.com/"},
+    {"name": "MojoAuth", "role": "In-kind sponsor", "offer": "Five licenses for members of winning teams", "url": "https://mojoauth.com/"},
+    {"name": "SSOJet", "role": "In-kind sponsor", "offer": "Five licenses for members of winning teams", "url": "https://ssojet.com/"},
+    {"name": "Cursis", "role": "In-kind sponsor", "offer": "Five dashboard prizes valued at $100 each", "url": "https://www.cursis.in/"},
+    {"name": "Agentboxd", "role": "In-kind sponsor", "offer": "Six-month Team plan for one eligible winning team (all members 16+); 30-day Builder access for participants ages 16+", "url": "https://agentboxd.com/"},
+    {"name": "NordVPN / NordPass / Incogni / Saily", "role": "In-kind sponsor", "offer": "One-year subscriptions and 1 GB of Saily eSIM data for up to six members of one winning team, delivered as virtual gift coupons", "url": "https://nordvpn.com/ https://nordpass.com/ https://incogni.com/ https://saily.com/"},
+    {"name": "Rise Research", "role": "Scholarship sponsor + judges (two judges plus certificates signed by founders)", "offer": "$500 program scholarship for each member of up to 10 finalist or winning teams; $250 program scholarships for up to 200 participants", "url": "https://riseglobaleducation.com/"},
+    {"name": "n8n", "role": "Participant perk sponsor + workshop (Formaloo-style: workflow automation)", "offer": "One month of Cloud Pro for up to 500 eligible participants; redeem by January 24, 2027", "url": "https://n8n.io/"},
+    {"name": "Tin Computer", "role": "Participant perk sponsor", "offer": "$300 in credits for the first 100 eligible claimants; account holders must be 18+ (parent/guardian can hold account for younger participants)", "url": "https://tin.computer/"},
+    {"name": ".xyz", "role": "Participant perk sponsor", "offer": "Free one-year domains for up to 350 eligible participants", "url": "https://gen.xyz/"},
+    {"name": "Firecrawl", "role": "Participant perk sponsor", "offer": "10,000 credits per eligible claimant (up to 1,000 participants), one redemption per account", "url": "https://www.firecrawl.dev/"},
+    {"name": "PCBWay", "role": "In-kind sponsor", "offer": "20 discount codes worth $10 off an order over $30", "url": "https://www.pcbway.com/"},
+    {"name": "Doriax Engine", "role": "In-kind sponsor (game development learning materials)", "offer": "Presentation 'Ten Years Building a Game Engine', open-source engine code, docs/tutorials, website and browser-playable example games", "url": "https://doriax.org/ https://docs.doriax.org/ https://github.com/doriaxengine/doriax"},
+    {"name": "IMC FRC 4191 (Inanc Mechatronics Club)", "role": "Workshop sponsor", "offer": "'AI Applications in FRC' workshop led by Ozan Nacitarhan, Dec 20 2:30-3:00 PM CST", "url": "https://imctevitol.org/en/about"},
+    {"name": "Chicken Bot Pie FRC 3082", "role": "Opening ceremony participant (introductions Dec 19)", "offer": "UNVERIFIED (no sponsor URL extracted)", "url": "UNVERIFIED"}
+  ],
+  "prizes": {
+    "cash_pool_usd": 700,
+    "cash_breakdown": {
+      "middle_high_school_division": {"1st": 100, "2nd": 60, "3rd": 40, "division_total": 200},
+      "college_plus_division": {"1st": 100, "2nd": 60, "3rd": 40, "division_total": 200},
+      "gradbuddy_track": {"best_overall": 200, "best_high_school": 100, "track_total": 300},
+      "note": "$400 in division prizes plus $300 in GradBuddy cash awards equals $700 in total project cash prizes. Division cash prizes supported by ONLYOFFICE ($150), Defold ($100), Algoverse ($50), Thunderstrike FTC 33535 ($50), Legend FTC 21227 ($20), and Bear Force FRC 8338 (50 CAD). All cash awards in USD, awarded per team."
+    },
+    "sponsor_benefits_combined_value": "$150k+ (tools, credits, domains, scholarships, hardware, discounts; noncash; sponsor limits and eligibility apply; NOT cash per participant)",
+    "defold_track": "EUR 245 in Steam gift cards, up to 10 winning games built with Defold: 1st EUR100, 2nd EUR50, 3rd EUR25, 4th-10th EUR10 each",
+    "special_awards": ["Most Creative", "Best Technical Build", "Best Beginner Project", "Best Community Impact", "Most Useful for Students"],
+    "special_awards_note": "Recognition for standout projects; can receive certificates and applicable non-cash sponsor prizes",
+    "other": ["Certificates emailed to all participants, judges, and mentors after the event", "Discord Invite Challenge: $5 Amazon gift card for 1st place (separate from project judging)"]
+  },
+  "workshops_confirmed": [
+    {"date": "December 19, 2026", "time": "2:00 PM CST", "title": "Formaloo workshop (after Bear Force FRC 8338 introduction)"},
+    {"date": "December 19, 2026", "time": "9:00-9:30 PM CST", "title": "Momen workshop"},
+    {"date": "December 20, 2026", "time": "10:30 AM CST", "title": "Defold workshop"},
+    {"date": "December 20, 2026", "time": "12:30 PM CST", "title": "GradBuddy workshop: Packing Your Knapsack for College: Big Life Decisions as Optimization Problems"},
+    {"date": "December 20, 2026", "time": "2:30-3:00 PM CST", "title": "IMC FRC 4191 workshop: AI Applications in FRC (confirmed), led by Ozan Nacitarhan"},
+    {"date": "December 20, 2026", "time": "4:00 PM CST", "title": "Building with AI - Satyam Sharma"},
+    {"date": "January 18, 2027", "time": "10:30 AM CST", "title": "Thunderstrike FTC 33535 mechanical design workshop (30-45 min)"}
+  ],
+  "event_stats": {
+    "registrations_so_far": "3800+",
+    "countries_regions": 120,
+    "confirmed_judges": 84,
+    "confirmed_sponsors": 36,
+    "confirmed_workshops": 7,
+    "as_of": "2026-12-21 fetch of cosmohacks.com"
+  },
+  "organizers": [
+    {"name": "Pranav Sirur", "role": "CEO / Founder & Organizer"},
+    {"name": "Neev Sankarrajan", "role": "COO / Organizer & Logistics"},
+    {"name": "Frank Wang", "role": "CTO / Organizer & Outreach"}
+  ],
+  "source_urls": {
+    "homepage": "https://www.cosmohacks.com/",
+    "official_rules": "https://www.cosmohacks.com/rules.html",
+    "judging_rubric": "https://www.cosmohacks.com/judging.html",
+    "devpost_rules": "https://cosmohacks.devpost.com/rules (BLOCKED by Cloudflare challenge at fetch time 2026-12-21; official rules mirrored at cosmohacks.com/rules.html and fully fetched)",
+    "gradbuddy_api_docs": "https://uat.gradbuddy.io/developers"
+  },
+  "gaps": [
+    "https://cosmohacks.devpost.com/rules returned 403/Cloudflare challenge to both the fetch tool and curl; no Wayback snapshot exists for that URL. The main site's rules.html page appears to be the canonical rules text and was fetched in full.",
+    "Exact Devpost submission form fields (project description sections) not verifiable without Devpost access; homepage FAQ says submit team's work on Devpost with public GitHub repo, 2-3 min demo video, and explanation of AI use.",
+    "WCH and Chicken Bot Pie FRC 3082 sponsor URLs not present on homepage link list."
+  ]
+}

@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+.venv/
+venv/
+
+# builds
+dist/
+build/
+
+# runtime data
+*.db
+*.db-shm
+*.db-wal
+app/backend/data/
+
+# secrets — never commit
+.env
+.env.*
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.log

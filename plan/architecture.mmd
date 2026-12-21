@@ -1,0 +1,73 @@
+flowchart LR
+  U["Student / Counselor<br/>(Persona A + B)"]
+
+  subgraph FE["Frontend - React 19 + Vite, port 8302"]
+    direction TB
+    IV["IntakeView<br/>chat + form dual path"]
+    MV["MajorsView<br/>Scorecard data bars"]
+    PC["PlanCard<br/>financed plan + co-branded link"]
+    SV["SavedPlansView + CompareView<br/>computed deltas"]
+    SHV["ShareView<br/>read-only partner view"]
+    IV --> MV --> PC --> SV --> SHV
+  end
+
+  subgraph BE["Backend - FastAPI, port 8301"]
+    direction TB
+    R1["routers/intake.py<br/>POST /api/intake"]
+    R2["routers/majors.py<br/>GET /api/majors, /api/colleges"]
+    R3["routers/plans.py<br/>POST /api/plan, /api/share, saved-plans CRUD"]
+    R4["routers/compare.py<br/>GET /api/compare, POST /api/explain"]
+    P["services/planner.py<br/>deterministic 4-year plan math"]
+    C["services/compare.py<br/>delta math"]
+    E["services/explain.py<br/>tradeoff sentences"]
+    F["services/fallbacks.py<br/>keyword map + template sentences"]
+    L["llm.py<br/>OpenAI-compatible client"]
+    R1 --> P
+    R3 --> P
+    R4 --> C
+    R4 --> E
+    R1 --> F
+    E --> F
+    P --> L
+    E --> L
+    R1 --> L
+  end
+
+  subgraph DATA["SQLite cache-first data layer - data/gradpath.db"]
+    direction TB
+    T1["colleges"]
+    T2["majors"]
+    T3["major_outcomes"]
+    T4["scorecard_extracts"]
+    T5["plans"]
+    T6["saved_plans"]
+  end
+
+  subgraph EXT["External sources - all with cached fallback"]
+    direction TB
+    SC["College Scorecard API<br/>costs, graduation, earnings by college + major"]
+    GB["GradBuddy Plan API<br/>costs/grants/loans -> plan + co-branded link"]
+    VL["Local vLLM<br/>fih.luranix.win/v1<br/>Qwen4-35B-A3B-Abliterated"]
+  end
+
+  U -->|"1. one sentence of input"| IV
+  IV -->|"2. POST /api/intake"| R1
+  MV -->|"3. GET /api/majors"| R2
+  PC -->|"4. POST /api/plan"| R3
+  SV -->|"5. compare saved plans"| R4
+  SHV -->|"6. GET /api/share/slug"| R3
+
+  R2 --> T1
+  R2 --> T2
+  R2 --> T3
+  R3 --> T5
+  R3 --> T6
+  R4 --> T5
+  R4 --> T6
+  P --> T5
+  T4 -.->|"cache misses refreshed"| SC
+  P -.->|"live plan, else cached sample"| GB
+  L -.->|"structured JSON or fallback"| VL
+
+  classDef ext fill:#f4f1ea,stroke:#8a8578,color:#1a1a1a;
+  class SC,GB,VL ext;

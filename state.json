@@ -1,0 +1,30 @@
+{
+  "name": "Cosmo Hacks 2026 — Tech for Student & Community Life",
+  "source": "Operator-pasted mission brief 2026-12-21 (COSMO HACKS 2026 — MISSION: WIN); official URLs: cosmohacks.com, cosmohacks.com/judging.html, cosmohacks.devpost.com/rules",
+  "created": "2026-12-21",
+  "phases": {
+    "1": {"status": "done", "note": "verified on disk: brief.json (21KB, 36 sponsors, 5x20-pt criteria, 14 rules, dates, deliverables) + fact-sheet.md (37.8KB, 254 lines, sourced) + brief.md (9.7KB digest); 18 UNVERIFIED + 25 INFERENCE markers honestly labeled", "artifacts": ["research/brief.json", "research/fact-sheet.md", "research/brief.md"]},
+    "2": {"status": "done", "note": "opportunity.md verified (24.8KB): rubric decode 16-20 bars, 8 case-study win patterns, 8 trap zones + counter-moves, LLM-firewall doctrine, 6 strategic wedges, College+ division rec", "artifacts": ["research/opportunity.md"]},
+    "3": {"status": "done", "note": "ideas.json verified (54.6KB): 18 ideas, schema + total-math validated, all 16 areas covered, honest spread 61-80; shortlist I17 GradPath(80) / I01 LeftFirst(78) / I12 TalkBoard(78); I02 Syllabus-to-Semester also 78", "artifacts": ["research/ideas.json", "research/ideas.md"]},
+    "4": {"status": "done", "note": "plan/idea.md verified (16.1KB, 163 lines): SELECTED = GradPath — AI-guided education-decision optimizer on GradBuddy track; adversarial re-scores 78 (GradPath) vs 78 (LeftFirst, dropped: easiest build, thin tech story) vs 76 (TalkBoard) vs 72 (Syllabus); LLM-firewall + 5-risk register + demo arc + testable claims in contract", "artifacts": ["plan/idea.md"]},
+    "5": {"status": "running", "note": "dispatched hf-architect: architecture + tasks.json + roadmap -> plan/", "artifacts": []},
+    "5": {"status": "pending", "note": "", "artifacts": []},
+    "6": {"status": "pending", "note": "", "artifacts": []},
+    "7": {"status": "pending", "note": "", "artifacts": []},
+    "8": {"status": "pending", "note": "", "artifacts": []},
+    "9": {"status": "pending", "note": "", "artifacts": []},
+    "10": {"status": "pending", "note": "", "artifacts": []},
+    "11": {"status": "pending", "note": "", "artifacts": []},
+    "12": {"status": "pending", "note": "", "artifacts": []}
+  },
+  "current_phase": 5,
+  "selected_idea": "GradPath — Turn 'I like marine biology' into a financed, earnings-verified education plan: interests in → Scorecard-verified majors → GradBuddy-backed financed plan card + co-branded link → multi-plan comparison. College+ division. Phase-4 re-score 78/100, only finalist on a cash track ($300 GradBuddy). LLM-firewall: full loop works with vLLM down.",
+  "ports": {"backend": 8301, "frontend": 8302},
+  "constraints": {
+    "llm": "VERIFIED 2026-12-21: factory IP http://100.124.134.63:8890 is DOWN (connection refused; tailscale IP changed). Use self-hosted tunnel https://fih.luranix.win/v1 — OpenAI-compatible, model Qwen4-35B-A3B-Abliterated, key in ~/ThatGuyBot/.env VLLM_API_KEY (sk-basalt-…). App must read base URL + model from env/config, never hardcode; never a paid API.",
+    "build_period": "2026-12-19 to 2027-01-18 official; demo video 2-3 min; public GitHub repo required; AI use must be disclosed",
+    "judging": "5 categories x 20 pts: Creativity, Functionality, Technical Implementation, Impact+Theme Fit, Presentation; workshop participation bonus",
+    "theme": "Tech for Student & Community Life",
+    "owner_rules": "max 2 concurrent subagents; no Claude attribution in commits; agents do passive/file/web recon only — no controlling the PC or typing into open apps"
+  }
+}
