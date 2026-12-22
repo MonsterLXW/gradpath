@@ -493,4 +493,42 @@ describe("App shell", () => {
       ),
     );
   });
+
+  it("announces each route change through the polite live region", async () => {
+    render(<App />);
+    // first load stays quiet — the page itself is the first read
+    const region = document.querySelector('[role="status"][aria-live="polite"]');
+    expect(region).toBeInTheDocument();
+    expect(region?.textContent).toBe("");
+    act(() => {
+      window.location.hash = "#/compare";
+    });
+    await waitFor(() =>
+      expect(region?.textContent).toBe("View: Compare — the decision surface"),
+    );
+  });
+
+  it("associates every view heading with its section via aria-labelledby", async () => {
+    const cases: { hash: string; heading: string }[] = [
+      { hash: "#/intake", heading: "The first line" },
+      { hash: "#/explore", heading: "The ledger of majors" },
+      { hash: "#/plan", heading: "The financed plan" },
+      { hash: "#/saved", heading: "The shelf" },
+      { hash: "#/compare", heading: "The decision surface" },
+      { hash: "#/share/x7Kp2mQa", heading: "The document at a glance" },
+    ];
+    for (const testCase of cases) {
+      window.location.hash = testCase.hash;
+      const { unmount } = render(<App />);
+      const heading = screen.getByRole("heading", {
+        level: 1,
+        name: testCase.heading,
+      });
+      const section = heading.closest("section");
+      expect(section).toBeInTheDocument();
+      expect(section).toHaveAttribute("aria-labelledby", heading.id);
+      expect(heading).toHaveAttribute("id");
+      unmount();
+    }
+  });
 });
