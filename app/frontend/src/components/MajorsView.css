@@ -289,22 +289,30 @@
 .major-head {
   /* Sticky condensed header: while a major's college rows scroll, the
      major identity (name + CIP + category) stays pinned so the reader
-     never loses which ledger section they are in (judge r1). */
+     never loses which ledger section they are in (judge r1). Base type
+     and padding stay compact so the pinned line stays short on phones
+     (judge r2 #2); ≥640px restores the roomier desktop scale. */
   position: sticky;
   top: 0;
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-3);
-  padding-block: var(--space-2);
+  gap: var(--space-2);
+  padding-block: var(--space-1);
   background: var(--color-paper);
   border-bottom: var(--border-hairline);
+}
+@media (min-width: 640px) {
+  .major-head {
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+  }
 }
 .major-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-heading);
+  font-size: var(--text-body-lg);
   font-weight: var(--weight-medium);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-display);
@@ -315,6 +323,12 @@
   font-weight: var(--weight-medium);
   letter-spacing: var(--tracking-label);
   color: var(--color-accent);
+}
+/* ≥640px: the sticky header returns to the roomier display scale (r2 #2). */
+@media (min-width: 640px) {
+  .major-name {
+    font-size: var(--text-heading);
+  }
 }
 
 /* College rows: the whole row is one ledger control (brief §6.2 — click

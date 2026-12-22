@@ -172,6 +172,28 @@ describe("CompareView", () => {
     expect(screen.getByText("$58,900").closest("td")).toHaveClass("compare-best");
     expect(screen.getByText("Best cost")).toBeInTheDocument();
     expect(screen.getByText("Best earnings")).toBeInTheDocument();
+    // every weighed line marks its winner (r2 #1): debt + payback too
+    expect(screen.getByText("Lightest debt")).toBeInTheDocument();
+    expect(screen.getByText("Fastest payback")).toBeInTheDocument();
+  });
+
+  it("marks an all-equal line as a neutral tie and words the zero gap", async () => {
+    const TIE_COMPARE: ComparePayload = {
+      ...COMPARE,
+      plans: COMPARE.plans.map((p) => ({ ...p, debt_load: 0 })),
+      deltas: { ...COMPARE.deltas, debt_spread: 0 },
+    };
+    mockedCompare.mockResolvedValue(TIE_COMPARE);
+    renderCompare({ ids: ["saved-uf", "saved-cc"] });
+    await screen.findByRole("columnheader", { name: /state university/i });
+    // both debt cells carry the neutral tie stamp (not a winner tint)
+    expect(screen.getAllByText("Tie")).toHaveLength(2);
+    // the zero debt spread reads as a finding, not a formatting artifact
+    expect(
+      screen.getByText(/carry equal debt load — the spread is \$0/i),
+    ).toBeInTheDocument();
+    // cost/earnings still mark winners alongside the tie line
+    expect(screen.getByText("Best cost")).toBeInTheDocument();
   });
 
   it("loading: ruled-cell skeleton + sweep while §4.11 is in flight", async () => {

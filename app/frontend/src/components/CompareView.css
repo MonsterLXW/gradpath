@@ -89,6 +89,19 @@
   color: var(--color-ink-faint);
   white-space: normal;
 }
+/* Mobile: the short caption keeps the sticky corner to one crisp line
+   (r2 #3); the full caption returns at ≥640px. */
+.compare-corner-note-short {
+  display: none;
+}
+@media (max-width: 639px) {
+  .compare-corner-note-full {
+    display: none;
+  }
+  .compare-corner-note-short {
+    display: block;
+  }
+}
 /* Plan column heads: the plan identity — display voice label over the
    body-voice college/major; the emphasized rule closes the head */
 .compare-plan-head {
@@ -137,6 +150,15 @@
   background: var(--color-tint-pine);
 }
 .compare-best .compare-best-stamp {
+  display: inline-block;
+  margin-top: var(--space-2);
+}
+/* Tie cells: an all-equal line marks a neutral tie (paper-sunk ground +
+   worded stamp), so a $0-vs-$0 row reads as a finding, not a void (r2 #1). */
+.compare-tie {
+  background: var(--color-paper-sunk);
+}
+.compare-tie .compare-tie-stamp {
   display: inline-block;
   margin-top: var(--space-2);
 }

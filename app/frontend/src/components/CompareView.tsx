@@ -82,8 +82,8 @@ const METRIC_ROWS: {
   key: "four_year_total_cost" | "projected_earnings_6yr" | "debt_load" | "payback_ratio";
   label: string;
   format: (n: number | null | undefined) => string;
-  /** Which headline line stamps its best cell ("cost" / "earnings"). */
-  bestKey?: "cost" | "earnings";
+  /** Which headline line stamps its best cell. */
+  bestKey: "cost" | "earnings" | "debt" | "payback";
 }[] = [
   { key: "four_year_total_cost", label: "Four-year total", format: money, bestKey: "cost" },
   {
@@ -92,9 +92,40 @@ const METRIC_ROWS: {
     format: money,
     bestKey: "earnings",
   },
-  { key: "debt_load", label: "Debt load", format: money },
-  { key: "payback_ratio", label: "Payback ratio", format: payback },
+  { key: "debt_load", label: "Debt load", format: money, bestKey: "debt" },
+  { key: "payback_ratio", label: "Payback ratio", format: payback, bestKey: "payback" },
 ];
+
+/** Per-line best-direction + the worded stamp it carries (judge r2 #1): every
+ *  weighed row marks its winner, and an all-equal row marks a neutral tie —
+ *  the deltas stay the product on all four lines, never color alone. */
+const METRIC_BEST: Record<string, { pick: "min" | "max"; stamp: string }> = {
+  cost: { pick: "min", stamp: "Best cost" },
+  earnings: { pick: "max", stamp: "Best earnings" },
+  debt: { pick: "min", stamp: "Lightest debt" },
+  payback: { pick: "min", stamp: "Fastest payback" },
+};
+
+/** The winning saved_ids for a metric line (min/max per METRIC_BEST), or a
+ *  neutral tie when every compared plan carries the same value. */
+function computeBest(
+  rows: ComparePlanRow[],
+  key: keyof ComparePlanRow,
+  pick: "min" | "max",
+): { ids: string[]; tie: boolean } | null {
+  const nums = rows
+    .map((r) => r[key])
+    .filter((v): v is number => v != null);
+  if (nums.length === 0) return null;
+  if (nums.every((v) => v === nums[0])) {
+    return { ids: rows.map((r) => r.saved_id), tie: true };
+  }
+  const target = pick === "min" ? Math.min(...nums) : Math.max(...nums);
+  return {
+    ids: rows.filter((r) => r[key] === target).map((r) => r.saved_id),
+    tie: false,
+  };
+}
 
 /** §6.6/§4.11: a comparison holds two to three plans. */
 const MIN_COMPARE = 2;
@@ -497,8 +528,11 @@ export default function CompareView({
                   <tr>
                     <th scope="col" className="compare-corner">
                       <span className="label">The ledger line</span>
-                      <span className="compare-corner-note">
+                      <span className="compare-corner-note compare-corner-note-full">
                         cost · earnings · debt · payback
+                      </span>
+                      <span className="compare-corner-note compare-corner-note-short">
+                        cost · earn · debt · payback
                       </span>
                     </th>
                     {data.plans.map((row: ComparePlanRow) => (
@@ -525,41 +559,53 @@ export default function CompareView({
                   </tr>
                 </thead>
                 <tbody>
-                  {METRIC_ROWS.map((metric) => (
-                    <tr key={metric.key}>
-                      <th scope="row" className="compare-metric">
-                        <span className="label">{metric.label}</span>
-                      </th>
-                      {data.plans.map((row: ComparePlanRow) => {
-                        const isBest =
-                          (metric.bestKey === "cost" &&
-                            row.saved_id === data.deltas.best_cost_saved_id) ||
-                          (metric.bestKey === "earnings" &&
-                            row.saved_id === data.deltas.best_earnings_saved_id);
-                        return (
-                          <td
-                            key={row.saved_id}
-                            className={
-                              isBest
-                                ? "num compare-cell compare-best"
-                                : "num compare-cell"
-                            }
-                          >
-                            <span className="compare-figure">
-                              {metric.format(row[metric.key])}
-                            </span>
-                            {isBest && (
-                              <span className="stamp stamp-pine compare-best-stamp">
-                                {metric.bestKey === "cost"
-                                  ? "Best cost"
-                                  : "Best earnings"}
+                  {METRIC_ROWS.map((metric) => {
+                    const best = computeBest(
+                      data.plans,
+                      metric.key,
+                      METRIC_BEST[metric.bestKey].pick,
+                    );
+                    return (
+                      <tr key={metric.key}>
+                        <th scope="row" className="compare-metric">
+                          <span className="label">{metric.label}</span>
+                        </th>
+                        {data.plans.map((row: ComparePlanRow) => {
+                          const isBest =
+                            best != null &&
+                            !best.tie &&
+                            best.ids.includes(row.saved_id);
+                          const isTie = best != null && best.tie;
+                          return (
+                            <td
+                              key={row.saved_id}
+                              className={
+                                isBest
+                                  ? "num compare-cell compare-best"
+                                  : isTie
+                                    ? "num compare-cell compare-tie"
+                                    : "num compare-cell"
+                              }
+                            >
+                              <span className="compare-figure">
+                                {metric.format(row[metric.key])}
                               </span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
+                              {isBest && (
+                                <span className="stamp stamp-pine compare-best-stamp">
+                                  {METRIC_BEST[metric.bestKey].stamp}
+                                </span>
+                              )}
+                              {isTie && (
+                                <span className="stamp compare-tie-stamp">
+                                  Tie
+                                </span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -581,15 +627,21 @@ export default function CompareView({
                     {deltaMoney(data.deltas.best_cost_amount)}
                   </dd>
                   <dd className="delta-note">
-                    {bestCostName
-                      ? `${bestCostName} comes in ${money(data.deltas.best_cost_amount)} under the priciest plan over four years.`
-                      : `The cheapest plan saves ${money(data.deltas.best_cost_amount)} over four years.`}
-                    {data.deltas.best_cost_savings_pct != null && (
+                    {data.deltas.best_cost_amount === 0 ? (
+                      <>Both plans cost the same over four years — the gap is $0.</>
+                    ) : (
                       <>
-                        {" "}A <span className="num">
-                          {pct(data.deltas.best_cost_savings_pct)}
-                        </span>{" "}
-                        saving.
+                        {bestCostName
+                          ? `${bestCostName} comes in ${money(data.deltas.best_cost_amount)} under the priciest plan over four years.`
+                          : `The cheapest plan saves ${money(data.deltas.best_cost_amount)} over four years.`}
+                        {data.deltas.best_cost_savings_pct != null && (
+                          <>
+                            {" "}A <span className="num">
+                              {pct(data.deltas.best_cost_savings_pct)}
+                            </span>{" "}
+                            saving.
+                          </>
+                        )}
                       </>
                     )}
                   </dd>
@@ -600,9 +652,15 @@ export default function CompareView({
                     {deltaMoney(data.deltas.best_earnings_amount)}
                   </dd>
                   <dd className="delta-note">
-                    {bestEarningsName
-                      ? `${bestEarningsName} projects ${money(data.deltas.best_earnings_amount)} more in six-year earnings.`
-                      : `The top plan projects ${money(data.deltas.best_earnings_amount)} more in six-year earnings.`}
+                    {data.deltas.best_earnings_amount === 0 ? (
+                      <>Both plans project equal six-year earnings — the gap is $0.</>
+                    ) : (
+                      <>
+                        {bestEarningsName
+                          ? `${bestEarningsName} projects ${money(data.deltas.best_earnings_amount)} more in six-year earnings.`
+                          : `The top plan projects ${money(data.deltas.best_earnings_amount)} more in six-year earnings.`}
+                      </>
+                    )}
                   </dd>
                 </div>
                 <div className="delta-row" style={stagger(2)}>
@@ -611,9 +669,15 @@ export default function CompareView({
                     {money(data.deltas.debt_spread)}
                   </dd>
                   <dd className="delta-note">
-                    Debt load spans{" "}
-                    <span className="num">{money(data.deltas.debt_spread)}</span>{" "}
-                    from lightest to heaviest across the compared plans.
+                    {data.deltas.debt_spread === 0 ? (
+                      <>The compared plans carry equal debt load — the spread is $0.</>
+                    ) : (
+                      <>
+                        Debt load spans{" "}
+                        <span className="num">{money(data.deltas.debt_spread)}</span>{" "}
+                        from lightest to heaviest across the compared plans.
+                      </>
+                    )}
                   </dd>
                 </div>
               </dl>

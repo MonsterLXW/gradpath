@@ -390,12 +390,14 @@ export default function SavedPlansView({
                         <div className="shelf-edit">
                           <label
                             className="label"
+                            id={`${uid}-edit-label-${entry.saved_id}`}
                             htmlFor={`${uid}-edit-${entry.saved_id}`}
                           >
                             Shelf label
                           </label>
                           <input
                             id={`${uid}-edit-${entry.saved_id}`}
+                            aria-labelledby={`${uid}-edit-label-${entry.saved_id}`}
                             className={
                               editError
                                 ? "shelf-edit-input shelf-edit-input-invalid"
