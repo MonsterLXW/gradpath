@@ -461,4 +461,30 @@ describe("CompareView", () => {
     expect(screen.getByText(/the ledger weighs up to/i)).toHaveTextContent(/3 plans/);
     expect(screen.getByText(/the first three are compared/i)).toBeInTheDocument();
   });
+
+  it("anchors the corner cell and previews the tradeoffs deterministically while collapsed", async () => {
+    mockedCompare.mockResolvedValue(COMPARE);
+    mockedExplain.mockResolvedValue({
+      sentences: ["Community College saves $8,400 over four years."],
+      llm_used: false,
+    });
+    renderCompare({ ids: ["saved-uf", "saved-cc"] });
+    await screen.findByRole("columnheader", { name: /state university/i });
+    // the corner cell carries a job: a mono micro-caption naming the four lines
+    expect(
+      screen.getByText(/cost · earnings · debt · payback/i),
+    ).toBeInTheDocument();
+    // idle teaser: the deterministic one-line preview names both headline
+    // winners while the band is collapsed (never an empty click-target)
+    expect(
+      screen.getByText(
+        /cost favors community college; earnings favor state university/i,
+      ),
+    ).toBeInTheDocument();
+    // expanding swaps the teaser for the full read
+    fireEvent.click(screen.getByRole("button", { name: /explain the tradeoffs/i }));
+    expect(
+      screen.queryByText(/cost favors community college/i),
+    ).not.toBeInTheDocument();
+  });
 });

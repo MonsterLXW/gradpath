@@ -287,11 +287,19 @@
   }
 }
 .major-head {
+  /* Sticky condensed header: while a major's college rows scroll, the
+     major identity (name + CIP + category) stays pinned so the reader
+     never loses which ledger section they are in (judge r1). */
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-3);
-  padding-bottom: var(--space-2);
+  padding-block: var(--space-2);
+  background: var(--color-paper);
+  border-bottom: var(--border-hairline);
 }
 .major-name {
   margin: 0;

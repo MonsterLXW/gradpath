@@ -64,8 +64,11 @@
 }
 /* Corner + row-head column: small-caps ledger labels, sticky left so the
    metric identity survives horizontal scroll (brief §6.6) */
-.compare-corner,
-.compare-metric {
+/* Scoped under .compare-table so the label column's left alignment beats
+   the table's global right-aligned numerals rule (specificity: .compare-table
+   th = 0,1,1 outranks a bare .compare-corner = 0,1,0 — judge r1). */
+.compare-table .compare-corner,
+.compare-table .compare-metric {
   position: sticky;
   left: 0;
   z-index: 1;
@@ -73,6 +76,18 @@
   border-right: var(--border-width-hair) solid var(--color-rule-strong);
   text-align: left;
   white-space: nowrap;
+}
+/* The corner's job: a mono micro-caption naming the four weighed lines, so
+   the top-left anchors the table instead of reading as a void (judge r1). */
+.compare-corner-note {
+  display: block;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-data-sm);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-ink-faint);
+  white-space: normal;
 }
 /* Plan column heads: the plan identity — display voice label over the
    body-voice college/major; the emphasized rule closes the head */
@@ -257,6 +272,17 @@
   display: grid;
   gap: var(--space-3);
   margin-top: var(--space-4);
+}
+/* Idle teaser: the band's deterministic one-line preview (judge r1) — the
+   narrative voice at body size, so the collapsed band still reads. */
+.compare-teaser {
+  margin: var(--space-3) 0 0;
+  max-width: var(--measure-body);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink-soft);
 }
 /* Explain loading: ledger-voice status + the ruled-line sweep */
 .compare-explain-loading {

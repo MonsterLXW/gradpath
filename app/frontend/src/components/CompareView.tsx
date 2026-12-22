@@ -497,6 +497,9 @@ export default function CompareView({
                   <tr>
                     <th scope="col" className="compare-corner">
                       <span className="label">The ledger line</span>
+                      <span className="compare-corner-note">
+                        cost · earnings · debt · payback
+                      </span>
                     </th>
                     {data.plans.map((row: ComparePlanRow) => (
                       <th scope="col" key={row.saved_id} className="compare-plan-head">
@@ -654,6 +657,16 @@ export default function CompareView({
                   {explainOpen ? "Hide the tradeoffs" : "Explain the tradeoffs"}
                 </button>
               </div>
+              {/* Idle preview: a deterministic one-line teaser names the two
+                  headline winners so the band is never an empty click-target;
+                  the toggle still reveals the full (LLM-or-template) read. */}
+              {!explainOpen && (
+                <p className="compare-teaser">
+                  {bestCostName && bestEarningsName
+                    ? `Cost favors ${bestCostName}; earnings favor ${bestEarningsName} — open the tradeoffs for the full read.`
+                    : "Open the tradeoffs for the plain-language read of these figures."}
+                </p>
+              )}
               {explainOpen && (
                 <div
                   id={`${uid}-explain-panel`}

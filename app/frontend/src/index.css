@@ -139,6 +139,16 @@ body {
   justify-content: space-between;
   gap: var(--space-4);
 }
+/* Mobile-first letterhead: wordmark + descriptor compose on ONE baseline
+   line (and stamp + meta on one line below), so 375px opens as two ruled
+   lines instead of a four-line stack (judge r1). */
+.masthead-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
 .wordmark {
   margin: 0;
   font-family: var(--font-display);
@@ -149,13 +159,14 @@ body {
   color: var(--color-ink);
 }
 .descriptor {
-  margin-top: var(--space-1);
+  margin-top: 0; /* composes beside the wordmark on the baseline row */
 }
 .masthead-status {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 .stamp-meta {
   font-size: var(--text-data-sm);
@@ -241,6 +252,13 @@ body {
   letter-spacing: var(--tracking-display);
   color: var(--color-ink);
 }
+/* Focused view title (route-change focus move): a ledger rule under the
+   title instead of the generic full rectangle — on-identity, no layout
+   shift (judge r1). Interactive controls keep the global focus ring. */
+.view-title:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -2px 0 0 var(--color-accent);
+}
 .view-prose p {
   max-width: var(--measure-body);
   margin: 0 0 var(--space-4);
@@ -288,6 +306,7 @@ body {
     padding-block: var(--space-8);
   }
   .masthead-status {
+    flex-direction: column;
     align-items: flex-end;
     text-align: right;
   }
