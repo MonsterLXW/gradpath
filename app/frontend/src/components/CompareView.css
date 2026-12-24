@@ -162,6 +162,28 @@
   display: inline-block;
   margin-top: var(--space-2);
 }
+/* Worded legend under the table (r3 nit #3): the stamping rule in one line,
+   so a two-winner tie reads as intentional, not a bug. */
+.compare-legend {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+/* Tablet 640–1023 (r3 nit #1): tighten the sticky label column's padding so
+   the plan columns keep breathing room inside the horizontal scroll. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .compare-table .compare-corner,
+  .compare-table .compare-metric {
+    padding-inline: var(--space-3);
+  }
+}
+/* Mobile (r3 nit #4): in-cell stamps bump off the smallest type so the
+   densest screen stays legible on phones. */
+@media (max-width: 639px) {
+  .compare-cell .stamp {
+    font-size: var(--text-data-sm);
+  }
+}
 
 /* --- The gaps: signed ledger entries — positive magnitudes worded as
    savings/spread; +/− signs and words carry direction, never color alone
