@@ -116,5 +116,6 @@
     "theme": "Tech for Student & Community Life",
     "owner_rules": "max 2 concurrent subagents; no Claude attribution in commits; agents do passive/file/web recon only — no controlling the PC or typing into open apps"
   },
-  "run_status": "COMPLETE — all 12 phases done; remaining work is operator-side (NEEDS-HUMAN table in submission/compliance-checklist.md)"
+  "run_status": "COMPLETE — all 12 phases done. 2026-12-25: public repo PUSHED (https://github.com/MonsterLXW/gradpath, main, 29+ commits, secrets-scan clean); devpost-draft §4 link filled, §5 video link still PLACEHOLDER. Remaining operator-side: record+upload demo video (presentation/demo-script.md), submit Devpost by Jan 18 4PM CST (team fields + workshop forms: GradBuddy Dec 20 past — file takeaways; Thunderstrike Jan 18)",
+  "repo": "https://github.com/MonsterLXW/gradpath"
 }

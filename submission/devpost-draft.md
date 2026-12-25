@@ -202,7 +202,7 @@ GradPath uses a **self-hosted** vLLM endpoint serving the open-weight model
 ## §4 · Links — source code
 
 ```
-PLACEHOLDER — https://github.com/<operator>/gradpath   (operator creates + pushes the public repo before submitting; see compliance-checklist.md)
+https://github.com/MonsterLXW/gradpath
 ```
 
 ## §5 · Links — demo video
@@ -215,7 +215,7 @@ PLACEHOLDER — operator records per presentation/demo-script.md (division "Coll
 
 ## Operator notes before pasting
 
-1. Replace both PLACEHOLDER link blocks (§4, §5) — the submission is incomplete without them.
+1. §4 source-code link is FILLED (repo pushed public 2026-12-25). Replace the §5 PLACEHOLDER with your demo-video link once recorded+uploaded — the submission is incomplete without it.
 2. Strip or keep the `[bracket citations]` style as you like; every figure above is quoted from verified repo artifacts (`qa/report.md`, `qa/security.md`, `qa/integration.json`, `app/backend/scripts/run_demo.md`, `presentation/technical-explanation.md`).
 3. The Devpost description field is one rich-text block: paste §3 as-is (headings render). If the form has a separate "AI usage" field, the §3 "AI usage" heading doubles as it.
 4. No invented stats, no user numbers — the only statistics claimed are the two cited problem stats (Forbes 2026; Hope Center) and measured repo evidence.
